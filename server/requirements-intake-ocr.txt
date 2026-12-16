@@ -1,0 +1,9 @@
+# Optional service-side CPU OCR. Use CPython 3.12, wheels only.
+# See docs/收件本地识别.md for offline installation and model licenses.
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.32.0
+numpy==2.5.5
+opencv-python==5.1.0.95
+Pillow==13.0.0
+# First-page PDF rasterization. Image-only deployments may omit this line.
+pypdfium2==5.15.2
