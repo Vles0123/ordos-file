@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+ <key>CFBundleName</key><string>脉络桌面助手 1.2</string>
+ <key>CFBundleDisplayName</key><string>脉络桌面助手 1.2</string>
+ <key>CFBundleExecutable</key><string>NexusDesk12</string>
+ <key>CFBundleIconFile</key><string>NexusDesk.icns</string>
+ <key>CFBundleIdentifier</key><string>local.nexus.desk.v12</string>
+ <key>CFBundlePackageType</key><string>APPL</string>
+ <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+ <key>CFBundleShortVersionString</key><string>1.2.0</string>
+ <key>CFBundleVersion</key><string>2</string>
+ <key>LSMinimumSystemVersion</key><string>13.0</string>
+ <key>NSHighResolutionCapable</key><true/>
+ <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+ <key>NSPrincipalClass</key><string>NSApplication</string>
+ <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+ <key>NSLocalNetworkUsageDescription</key><string>用于连接您明确指定的脉络企业服务，归集所选项目文件。</string>
+ <key>NSDesktopFolderUsageDescription</key><string>仅用于读取您在桌面上选择的企业项目子目录。不会读取整个桌面。</string>
+ <key>NSDocumentsFolderUsageDescription</key><string>仅用于读取您在文稿中选择的企业项目子目录。</string>
+ <key>NSDownloadsFolderUsageDescription</key><string>仅用于读取您在下载文件夹中选择的企业项目子目录。</string>
+</dict>
+</plist>
