@@ -1,0 +1,7 @@
+.nx-filing{font-size:13px;line-height:1.55;display:grid;gap:8px;padding:13px 15px;border-radius:12px;background:#f1f3ff;color:#515491;overflow-wrap:anywhere}
+.nx-filing.same{color:#87551a;background:#fff7e7}
+.nx-filing .nx-row{gap:7px}
+.nx-filing .nx-link{font-size:13px;justify-self:start}
+.nx-filing .nx-grow{flex-basis:178px}
+.nx-filing .nx-btn{background:white}
+.nx-filing .nx-between{gap:6px}

@@ -1,0 +1,65 @@
+.nx-home{--space:18px}
+.nx-home-sub{display:flex;align-items:center;gap:11px;font-size:13px}
+.nx-home-sub i{width:1px;height:12px;background:#cdd1e0}
+.nx-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space);margin-bottom:var(--space)}
+.nx-metric{display:flex;flex-direction:column;align-items:flex-start;position:relative;text-align:left;padding:19px 21px 17px;transition:transform .15s,box-shadow .15s,border-color .15s}
+.nx-metric:hover{transform:translateY(-2px);box-shadow:0 6px 12px #22257508;border-color:#cecfee}
+.nx-metric-top{display:flex;align-items:center;gap:10px;width:100%;color:#57627b;font-weight:530;font-size:14px}
+.nx-metric-top>svg{margin-left:auto;color:#acb2c5;opacity:0;transition:opacity .14s}
+.nx-metric:hover .nx-metric-top>svg{opacity:1}
+.nx-tile{display:inline-grid;place-items:center;border-radius:11px;width:35px;height:35px;flex:none}
+.nx-metric strong{font-size:clamp(28px,2.3vw,36px);letter-spacing:-1.15px;line-height:1.2;font-weight:650;margin:13px 0 5px;overflow-wrap:anywhere;max-width:100%}
+.nx-metric small{font-size:13px;color:var(--muted);margin-left:7px;font-weight:450;letter-spacing:0}
+.nx-metric .nx-small{color:#818ba1}
+.nx-home-cols{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(325px,1fr);gap:var(--space);align-items:start}
+.nx-home-left,.nx-home-right{display:flex;flex-direction:column;gap:var(--space);min-width:0}
+.nx-home-tabs{display:flex;gap:clamp(15px,2.2vw,41px);margin:0 21px;min-width:0;overflow:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.nx-home-tabs button{display:flex;align-items:center;gap:6px;white-space:nowrap;position:relative;padding:5px 0 13px;color:var(--muted);font-size:13px;font-weight:530}
+.nx-home-tabs button em{font-size:11px;font-weight:540;font-style:normal;background:#f1f3f7;border-radius:6px;line-height:19px;min-width:19px;padding:0 5px}
+.nx-home-tabs button.chosen,.nx-home-tabs button:hover{color:var(--primary)}
+.nx-home-tabs button.chosen{font-weight:620}
+.nx-home-tabs button.chosen em{background:var(--soft)}
+.nx-home-tabs button.chosen:after{content:'';position:absolute;inset:auto 0 0;height:2.5px;border-radius:4px;background:var(--primary)}
+.nx-home-list{padding:0 21px 5px}
+.nx-task{width:100%;display:flex;align-items:center;gap:12px;padding:14px 0;text-align:left;min-width:0}
+.nx-task+.nx-task{border-top:1px solid #edf0f6}
+.nx-task:hover b,.nx-task:hover .nx-task-do{color:var(--primary)}
+.nx-task b{font-size:14px;font-weight:555;transition:color .18s}
+.nx-task p{margin-top:3px;color:var(--muted);font-size:12px}
+.nx-task-icon{flex:none;width:33px;height:33px;display:grid;place-items:center;border-radius:10px}
+.nx-task-do{display:inline-flex;gap:3px;align-items:center;color:#64718a;font-size:13px;margin-left:9px;white-space:nowrap}
+.nx-show-all{border-top:1px solid #edf0f6;width:100%;color:var(--primary);font-size:13px;padding:10px}
+.nx-latest .nx-row-head{padding-bottom:4px}
+.nx-task time{display:block;color:var(--muted);font-size:12px;text-align:right;min-width:86px}
+.nx-check-hero{position:relative;isolation:isolate;border-radius:var(--radius);padding:21px 23px 15px;color:white;overflow:hidden;background:radial-gradient(circle at 95% 5%,#8e89f1,transparent 55%),linear-gradient(115deg,#5354cf,#6764e2 60%,#736aea);box-shadow:0 3px 8px #4a43c414}
+.nx-check-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 60% 80% at 108% 95%,transparent 0 16px,#e5e7ff2e 17px,transparent 18px);mask-image:linear-gradient(80deg,transparent 25%,#000 82%)}
+.nx-home-art{position:absolute;z-index:-1;right:10px;top:0;transform:rotate(4deg);width:min(37%,162px);filter:drop-shadow(0 10px 11px #30369b3b)}
+.nx-home-art svg{width:100%;height:auto}
+.nx-kicker{display:flex;gap:6px;align-items:center;font-size:12px;color:#eeedff;letter-spacing:.06em}
+.nx-check-hero h2{font-size:22px;color:#fff;letter-spacing:-.4px;margin:10px 0 4px;font-weight:630}
+.nx-check-hero p{font-size:13px;color:#e2e2fe}
+.nx-home-drop{position:relative;display:flex;justify-content:center;align-items:center;gap:9px;font-size:14px;font-weight:550;background:white;color:#504fcd;border:1px dashed transparent;border-radius:10px;min-height:48px;margin:20px 0 10px;box-shadow:0 3px 10px #292a8a1c}
+.nx-home-drop:hover,.nx-home-drop.over{background:#ececff;border-color:#383cb0}
+.nx-home-drop svg:last-child{position:absolute;right:15px}
+.nx-home-local{display:flex;align-items:center;justify-content:center;font-size:11px;color:#e1e1ff;gap:5px}
+.nx-trace-box{padding:17px 19px 0}
+.nx-trace-box b{font-weight:560}
+.nx-trace-box .nx-small{margin-top:2px}
+.nx-trace-status{display:flex;align-items:center;gap:12px;color:#65718b;margin-top:13px;padding:13px 0;font-size:13px;border-top:1px solid #edeff5}
+.nx-trace-status span{display:inline-flex;gap:5px;align-items:center}
+.nx-trace-status span:first-child,.nx-trace-status span:first-child b{color:#0e8063}
+.nx-trace-status i{width:14px;height:1px;background:#d1d5e5}
+.nx-trace-status button{margin-left:auto}
+.nx-activities{display:flex;flex-direction:column;padding:0 21px}
+.nx-activities button{position:relative;display:flex;gap:11px;text-align:left;font-size:12px;color:var(--muted);padding-bottom:17px;line-height:1.7}
+.nx-activities button:hover b{color:var(--primary)}
+.nx-activities b{font-weight:550;font-size:13px}
+.nx-activities time{font-size:11px;color:#8c94a8}
+.nx-activities button:not(:last-child):after{content:'';position:absolute;left:12px;top:30px;bottom:5px;border-left:1px solid var(--line)}
+.nx-event-icon{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:9px}
+@media(min-width:1550px){.nx-home-cols{grid-template-columns:minmax(0,1.8fr) minmax(410px,1fr)}.nx-home{--space:22px}.nx-metric{padding:22px 25px}.nx-task{padding:17px 0}.nx-check-hero{padding:25px}.nx-check-hero h2{font-size:24px}}
+@media(max-width:1190px){.nx-home{--space:14px}.nx-home-cols{grid-template-columns:minmax(0,1.5fr) minmax(295px,1fr)}.nx-home-tabs{gap:16px}.nx-home-list{padding:0 17px 5px}.nx-home-tabs{margin:0 17px}.nx-task{gap:10px}.nx-metric{padding:16px}.nx-check-hero{padding:18px 18px 14px}.nx-home-art{right:6px;top:8px}.nx-check-hero h2{font-size:20px}.nx-task-do{margin-left:0}.nx-task .nx-badge{font-size:11px}.nx-trace-box{padding:15px 15px 0}.nx-trace-status{gap:8px}.nx-metric-top>svg{display:none}}
+@media(max-width:1050px){.nx-task-do{font-size:0;gap:0}.nx-home-tabs{gap:13px}.nx-home-tabs button{font-size:12px}.nx-home-tabs button em{font-size:10px}.nx-metric-top{gap:8px;font-size:13px}.nx-tile{width:32px;height:32px}.nx-metric small{font-size:12px;margin-left:4px}.nx-trace-box .nx-badge{display:none}}
+@media(max-width:775px){.nx-home{--space:13px}.nx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-home-cols{display:flex;flex-direction:column}.nx-home-left,.nx-home-right{display:contents}.nx-home-cols>* *{min-width:0}.nx-home-cols section{width:100%}.nx-check-hero{order:-2}.nx-trace-box{order:-1}.nx-trace-box .nx-badge{display:inline-flex}.nx-check-hero h2{margin:4px 0 2px;font-size:19px}.nx-home-art{right:5%;top:-5px;width:112px}.nx-home-drop{margin:13px 0 5px;min-height:40px}.nx-metric{padding:13px 15px}.nx-metric strong{font-size:24px;margin:10px 0 3px}.nx-metric .nx-small{display:none}.nx-task-do{font-size:13px}.nx-home-tabs{gap:20px}}
+@media(max-width:650px){.nx-home .nx-page-title .nx-actions{display:none}.nx-home-sub{font-size:12px;gap:7px}.nx-home-line{margin-top:10px}.nx-home-tabs{gap:12px}.nx-task-do{font-size:0}.nx-task{gap:9px}.nx-task time{font-size:11px;min-width:0}.nx-home-list{padding:0 14px 4px}.nx-task .nx-badge{padding:3px 6px}.nx-task-icon{width:30px;height:30px}.nx-tile{width:28px;height:28px}.nx-tile svg{width:17px}.nx-metric{padding:12px 13px}.nx-trace-box .nx-badge{font-size:11px}.nx-metric strong{margin:7px 0 0}.nx-home-tabs button{font-size:13px}.nx-home-tabs{margin:0 14px}.nx-trace-status{padding:11px 0;margin-top:11px}}
+@media(max-width:390px){.nx-home-tabs button{font-size:12px;gap:3px}.nx-home-tabs{gap:10px}.nx-trace-box .nx-badge{display:none}.nx-task-icon{display:none}.nx-metric strong{font-size:21px}.nx-home-sub{font-size:11px}}

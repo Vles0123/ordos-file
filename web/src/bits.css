@@ -1,0 +1,23 @@
+.nx-file-stamp{display:inline-grid;place-items:center;flex:none}
+.nx-drop{cursor:pointer;outline-offset:2px;transition:background .16s,border-color .16s}
+.nx-drop.disabled{cursor:default;opacity:.6}
+.nx-drop>*{pointer-events:none}
+.nx-picker{min-height:155px;padding:20px;border:1.5px dashed #cbd0e8;background:#fafbff;border-radius:13px;text-align:center;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}
+.nx-picker>span{display:grid;place-items:center;background:#eeefff;color:var(--primary);width:44px;height:44px;border-radius:14px;margin-bottom:4px}
+.nx-picker:hover,.nx-picker.over{border-color:var(--primary);background:#f3f3ff}.nx-picker.over{box-shadow:0 0 0 4px #6666fa1a}
+.nx-picker small{color:var(--muted);font-size:12px}
+.nx-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;padding:15px 20px;border-top:1px solid var(--line)}
+.nx-sent-line{display:flex;flex-wrap:wrap;gap:7px 15px;align-items:center;background:#f0f8f6;color:#45706a;border-radius:10px;padding:11px 14px;font-size:13px}
+.nx-sent-line span:first-child,.nx-sent-line span:first-child b{color:#0f775f}.nx-sent-line span:first-child{font-weight:550}
+.nx-sent-line b{color:#334961}.nx-sent-line svg{margin-right:3px}.nx-sent-line span{overflow-wrap:anywhere}
+.nx-sent-line button{color:#18745f;font-weight:540;margin-left:auto;font-size:12px}.nx-sent-line button:hover{text-decoration:underline}
+.nx-sent-line.compact{padding:5px 9px;font-size:12px;gap:4px 10px}
+.nx-reference{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;font-size:13px;color:#61708b;line-height:1.75}
+.nx-reference>span:first-child{display:inline;white-space:nowrap;margin-right:9px;color:#697896;font-size:12px;font-weight:540}
+.nx-reference>span:first-child svg{margin-right:2px;vertical-align:-2px}
+.nx-reference.smart>span:first-child{color:#5b59d1}
+.nx-reference.full{display:block;line-height:1.8;background:#f6f7fb;padding:12px 14px;border-radius:11px}
+.nx-reference.smart.full{background:linear-gradient(100deg,#f2f1ff,#f5f7ff);color:#4d547d}
+.nx-row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 21px 14px;flex-wrap:wrap}
+.nx-row-head .nx-link{font-weight:450;font-size:13px}
+@media(max-width:620px){.nx-row-head{padding:16px 15px 12px}.nx-row-head h2{font-size:16px}.nx-sent-line button{margin-left:0}}
