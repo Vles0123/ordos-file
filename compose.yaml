@@ -1,0 +1,47 @@
+name: nexus-intake-12
+services:
+  nexus:
+    image: nexus-files:1.2
+    build:
+      context: .
+    init: true
+    restart: "no"
+    ports:
+      - "127.0.0.1:${NEXUS_PORT:-18736}:8731"
+    environment:
+      NEXUS_FEISHU_SECRET: "${NEXUS_FEISHU_SECRET:-}"
+      NEXUS_FEISHU_BINDINGS: "${NEXUS_FEISHU_BINDINGS:-}"
+      NEXUS_INTAKE_OCR: "${NEXUS_INTAKE_OCR:-0}"
+      NEXUS_DEMO: "${NEXUS_DEMO:-1}"
+      NEXUS_BOSS_PASSWORD: "${NEXUS_BOSS_PASSWORD:-}"
+      NEXUS_SALES_PASSWORD: "${NEXUS_SALES_PASSWORD:-}"
+      NEXUS_OPS_PASSWORD: "${NEXUS_OPS_PASSWORD:-}"
+      NEXUS_MAX_FILE_MB: "${NEXUS_MAX_FILE_MB:-1024}"
+      NEXUS_MAX_MAIL_MB: "${NEXUS_MAX_MAIL_MB:-18}"
+      NEXUS_AI_ENABLED: "${NEXUS_AI_ENABLED:-0}"
+      NEXUS_AI_MODEL: "${NEXUS_AI_MODEL:-qwen-fast}"
+      NEXUS_DEMO_ANALYZE: "${NEXUS_DEMO_ANALYZE:-0}"
+      NEXUS_OLLAMA_URL: "http://host.docker.internal:11434"
+      NEXUS_MAIL_MODE: "${NEXUS_MAIL_MODE:-local}"
+      NEXUS_ARCHIVE_EMAIL: "${NEXUS_ARCHIVE_EMAIL:-archive@example.test}"
+      NEXUS_MAIL_FROM: "${NEXUS_MAIL_FROM:-delivery@example.test}"
+      NEXUS_SMTP_HOST: "${NEXUS_SMTP_HOST:-}"
+      NEXUS_SMTP_PORT: "${NEXUS_SMTP_PORT:-465}"
+      NEXUS_SMTP_TLS: "${NEXUS_SMTP_TLS:-ssl}"
+      NEXUS_SMTP_USERNAME: "${NEXUS_SMTP_USERNAME:-}"
+      NEXUS_SMTP_PASSWORD: "${NEXUS_SMTP_PASSWORD:-}"
+      NEXUS_ALLOWED_HOSTS: "${NEXUS_ALLOWED_HOSTS:-127.0.0.1,localhost,[::1]}"
+      NEXUS_SECURE_COOKIES: "${NEXUS_SECURE_COOKIES:-0}"
+    volumes:
+      - nexus-data:/data
+    stop_grace_period: 40s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      options:
+        max-size: "8m"
+        max-file: "3"
+volumes:
+  nexus-data: {}
