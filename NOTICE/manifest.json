@@ -1,0 +1,826 @@
+{
+  "components": [
+    {
+      "files": [
+        "licenses/interpreter/CPython-3.12.16/LICENSE.txt"
+      ],
+      "group": "interpreter",
+      "license": "PSF-2.0 + historical notices",
+      "name": "CPython",
+      "origin": "CPython stdlib/LICENSE.txt",
+      "source": "https://github.com/python/cpython/tree/v3.12.16",
+      "version": "3.12.16"
+    },
+    {
+      "files": [
+        "licenses/python/annotated-doc-0.0.7/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "annotated-doc",
+      "origin": [
+        "annotated_doc-0.0.7.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/fastapi/annotated-doc",
+      "source": "https://pypi.org/project/annotated-doc/0.0.7/",
+      "version": "0.0.7"
+    },
+    {
+      "files": [
+        "licenses/python/annotated-types-0.8.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "annotated-types",
+      "origin": [
+        "annotated_types-0.8.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/annotated-types/annotated-types",
+      "source": "https://pypi.org/project/annotated-types/0.8.0/",
+      "version": "0.8.0"
+    },
+    {
+      "files": [
+        "licenses/python/anyio-4.16.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "anyio",
+      "origin": [
+        "anyio-4.16.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/agronholm/anyio",
+      "source": "https://pypi.org/project/anyio/4.16.0/",
+      "version": "4.16.0"
+    },
+    {
+      "files": [
+        "licenses/python/argon2-cffi-25.1.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "argon2-cffi",
+      "origin": [
+        "argon2_cffi-25.1.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://argon2-cffi.readthedocs.io/",
+      "source": "https://pypi.org/project/argon2-cffi/25.1.0/",
+      "version": "25.1.0"
+    },
+    {
+      "files": [
+        "licenses/python/argon2-cffi-bindings-26.2.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "argon2-cffi-bindings",
+      "origin": [
+        "argon2_cffi_bindings-26.2.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "",
+      "source": "https://pypi.org/project/argon2-cffi-bindings/26.2.0/",
+      "version": "26.2.0"
+    },
+    {
+      "files": [
+        "licenses/python/cffi-2.1.1/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT-0",
+      "name": "cffi",
+      "origin": [
+        "cffi-2.1.1.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/python-cffi/cffi",
+      "source": "https://pypi.org/project/cffi/2.1.1/",
+      "version": "2.1.1"
+    },
+    {
+      "files": [
+        "licenses/python/click-8.5.1/LICENSE.txt"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "click",
+      "origin": [
+        "click-8.5.1.dist-info/licenses/LICENSE.txt"
+      ],
+      "project": "https://github.com/pallets/click/",
+      "source": "https://pypi.org/project/click/8.5.1/",
+      "version": "8.5.1"
+    },
+    {
+      "files": [
+        "licenses/python/cryptography-51.0.1/LICENSE",
+        "licenses/python/cryptography-51.0.1/LICENSE.APACHE",
+        "licenses/python/cryptography-51.0.1/LICENSE.BSD"
+      ],
+      "group": "python",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "name": "cryptography",
+      "origin": [
+        "cryptography-51.0.1.dist-info/licenses/LICENSE",
+        "cryptography-51.0.1.dist-info/licenses/LICENSE.APACHE",
+        "cryptography-51.0.1.dist-info/licenses/LICENSE.BSD"
+      ],
+      "project": "https://github.com/pyca/cryptography/",
+      "source": "https://pypi.org/project/cryptography/51.0.1/",
+      "version": "51.0.1"
+    },
+    {
+      "files": [
+        "licenses/python/defusedxml-0.7.1/LICENSE"
+      ],
+      "group": "python",
+      "license": "PSFL",
+      "name": "defusedxml",
+      "origin": [
+        "defusedxml-0.7.1.dist-info/LICENSE"
+      ],
+      "project": "",
+      "source": "https://pypi.org/project/defusedxml/0.7.1/",
+      "version": "0.7.1"
+    },
+    {
+      "files": [
+        "licenses/python/fastapi-0.168.1/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "fastapi",
+      "origin": [
+        "fastapi-0.168.1.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/fastapi/fastapi",
+      "source": "https://pypi.org/project/fastapi/0.168.1/",
+      "version": "0.168.1"
+    },
+    {
+      "files": [
+        "licenses/python/h11-0.16.0/LICENSE.txt"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "h11",
+      "origin": [
+        "h11-0.16.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "project": "",
+      "source": "https://pypi.org/project/h11/0.16.0/",
+      "version": "0.16.0"
+    },
+    {
+      "files": [
+        "licenses/python/idna-3.22/LICENSE.md"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "idna",
+      "origin": [
+        "idna-3.22.dist-info/licenses/LICENSE.md"
+      ],
+      "project": "https://github.com/kjd/idna",
+      "source": "https://pypi.org/project/idna/3.22/",
+      "version": "3.22"
+    },
+    {
+      "files": [
+        "licenses/python/opentelemetry-api-1.46.1/LICENSE"
+      ],
+      "group": "python",
+      "license": "Apache-2.0",
+      "name": "opentelemetry-api",
+      "origin": [
+        "opentelemetry_api-1.46.1.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/open-telemetry/opentelemetry-python",
+      "source": "https://pypi.org/project/opentelemetry-api/1.46.1/",
+      "version": "1.46.1"
+    },
+    {
+      "files": [
+        "licenses/python/pycparser-3.12/LICENSE"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "pycparser",
+      "origin": [
+        "pycparser-3.12.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/eliben/pycparser",
+      "source": "https://pypi.org/project/pycparser/3.12/",
+      "version": "3.12"
+    },
+    {
+      "files": [
+        "licenses/python/pydantic-2.14.4/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "pydantic",
+      "origin": [
+        "pydantic-2.14.4.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/pydantic/pydantic",
+      "source": "https://pypi.org/project/pydantic/2.14.4/",
+      "version": "2.14.4"
+    },
+    {
+      "files": [
+        "licenses/python/pydantic-core-2.50.5/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "pydantic_core",
+      "origin": [
+        "pydantic_core-2.50.5.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/pydantic/pydantic/tree/main/pydantic-core",
+      "source": "https://pypi.org/project/pydantic-core/2.50.5/",
+      "version": "2.50.5"
+    },
+    {
+      "files": [
+        "licenses/python/pypdf-7.4.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "pypdf",
+      "origin": [
+        "pypdf-7.4.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/py-pdf/pypdf",
+      "source": "https://pypi.org/project/pypdf/7.4.0/",
+      "version": "7.4.0"
+    },
+    {
+      "files": [
+        "licenses/python/python-multipart-0.0.34/LICENSE.txt"
+      ],
+      "group": "python",
+      "license": "Apache-2.0",
+      "name": "python-multipart",
+      "origin": [
+        "python_multipart-0.0.34.dist-info/licenses/LICENSE.txt"
+      ],
+      "project": "https://github.com/Kludex/python-multipart",
+      "source": "https://pypi.org/project/python-multipart/0.0.34/",
+      "version": "0.0.34"
+    },
+    {
+      "files": [
+        "licenses/python/starlette-1.10.0/LICENSE.md"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "starlette",
+      "origin": [
+        "starlette-1.10.0.dist-info/licenses/LICENSE.md"
+      ],
+      "project": "https://github.com/Kludex/starlette",
+      "source": "https://pypi.org/project/starlette/1.10.0/",
+      "version": "1.10.0"
+    },
+    {
+      "files": [
+        "licenses/python/typing-inspection-0.4.5/LICENSE"
+      ],
+      "group": "python",
+      "license": "MIT",
+      "name": "typing-inspection",
+      "origin": [
+        "typing_inspection-0.4.5.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/pydantic/typing-inspection",
+      "source": "https://pypi.org/project/typing-inspection/0.4.5/",
+      "version": "0.4.5"
+    },
+    {
+      "files": [
+        "licenses/python/typing-extensions-4.16.0/LICENSE"
+      ],
+      "group": "python",
+      "license": "PSF-2.0",
+      "name": "typing_extensions",
+      "origin": [
+        "typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/python/typing_extensions",
+      "source": "https://pypi.org/project/typing-extensions/4.16.0/",
+      "version": "4.16.0"
+    },
+    {
+      "files": [
+        "licenses/python/uvicorn-0.57.0/LICENSE.md"
+      ],
+      "group": "python",
+      "license": "BSD-3-Clause",
+      "name": "uvicorn",
+      "origin": [
+        "uvicorn-0.57.0.dist-info/licenses/LICENSE.md"
+      ],
+      "project": "https://github.com/Kludex/uvicorn",
+      "source": "https://pypi.org/project/uvicorn/0.57.0/",
+      "version": "0.57.0"
+    },
+    {
+      "files": [
+        "licenses/freezer/altgraph-0.17.5/LICENSE"
+      ],
+      "group": "freezer",
+      "license": "MIT",
+      "name": "altgraph",
+      "origin": [
+        "altgraph-0.17.5.dist-info/LICENSE"
+      ],
+      "project": "https://github.com/ronaldoussoren/altgraph",
+      "source": "https://pypi.org/project/altgraph/0.17.5/",
+      "version": "0.17.5"
+    },
+    {
+      "files": [
+        "licenses/freezer/macholib-1.16.4/LICENSE"
+      ],
+      "group": "freezer",
+      "license": "MIT",
+      "name": "macholib",
+      "origin": [
+        "macholib-1.16.4.dist-info/LICENSE"
+      ],
+      "project": "https://github.com/ronaldoussoren/macholib",
+      "source": "https://pypi.org/project/macholib/1.16.4/",
+      "version": "1.16.4"
+    },
+    {
+      "files": [
+        "licenses/freezer/packaging-26.4/LICENSE",
+        "licenses/freezer/packaging-26.4/LICENSE.APACHE",
+        "licenses/freezer/packaging-26.4/LICENSE.BSD"
+      ],
+      "group": "freezer",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "name": "packaging",
+      "origin": [
+        "packaging-26.4.dist-info/licenses/LICENSE",
+        "packaging-26.4.dist-info/licenses/LICENSE.APACHE",
+        "packaging-26.4.dist-info/licenses/LICENSE.BSD"
+      ],
+      "project": "https://github.com/pypa/packaging",
+      "source": "https://pypi.org/project/packaging/26.4/",
+      "version": "26.4"
+    },
+    {
+      "files": [
+        "licenses/freezer/pyinstaller-6.22.3/COPYING.txt"
+      ],
+      "group": "freezer",
+      "license": "GPL-2.0-or-later + Bootloader Exception, Apache-2.0 runtime hooks",
+      "name": "pyinstaller",
+      "origin": [
+        "pyinstaller-6.22.3.dist-info/licenses/COPYING.txt"
+      ],
+      "project": "https://github.com/pyinstaller/pyinstaller",
+      "source": "https://pypi.org/project/pyinstaller/6.22.3/",
+      "version": "6.22.3"
+    },
+    {
+      "files": [
+        "licenses/freezer/pyinstaller-hooks-contrib-2026.11/LICENSE"
+      ],
+      "group": "freezer",
+      "license": "GPL-2.0-or-later, Apache-2.0 runtime hooks",
+      "name": "pyinstaller-hooks-contrib",
+      "origin": [
+        "pyinstaller_hooks_contrib-2026.11.dist-info/licenses/LICENSE"
+      ],
+      "project": "",
+      "source": "https://pypi.org/project/pyinstaller-hooks-contrib/2026.11/",
+      "version": "2026.11"
+    },
+    {
+      "files": [
+        "licenses/freezer/setuptools-84.2.1/LICENSE"
+      ],
+      "group": "freezer",
+      "license": "MIT",
+      "name": "setuptools",
+      "origin": [
+        "setuptools-84.2.1.dist-info/licenses/LICENSE"
+      ],
+      "project": "https://github.com/pypa/setuptools",
+      "source": "https://pypi.org/project/setuptools/84.2.1/",
+      "version": "84.2.1"
+    },
+    {
+      "files": [
+        "licenses/web/noble-hashes-2.0.1/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==",
+      "license": "MIT",
+      "lock": "node_modules/@noble/hashes",
+      "name": "@noble/hashes",
+      "origin": [
+        "node_modules/@noble/hashes/LICENSE"
+      ],
+      "project": "https://github.com/paulmillr/noble-hashes",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/@noble/hashes/-/hashes-2.0.1.tgz",
+      "version": "2.0.1"
+    },
+    {
+      "files": [
+        "licenses/web/diff-8.0.4/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-DPi0FmjiSU5EvQV0++GFDOJ9ASQUVFh5kD+OzOnYdi7n3Wpm9hWWGfB/O2blfHcMVTL5WkQXSnRiK9makhrcnw==",
+      "license": "BSD-3-Clause",
+      "lock": "node_modules/diff",
+      "name": "diff",
+      "origin": [
+        "node_modules/diff/LICENSE"
+      ],
+      "project": "https://github.com/kpdecker/jsdiff",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/diff/-/diff-8.0.4.tgz",
+      "version": "8.0.4"
+    },
+    {
+      "files": [
+        "licenses/web/fflate-0.8.4/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
+      "license": "MIT",
+      "lock": "node_modules/fflate",
+      "name": "fflate",
+      "origin": [
+        "node_modules/fflate/LICENSE"
+      ],
+      "project": "https://github.com/101arrowz/fflate",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+      "version": "0.8.4"
+    },
+    {
+      "files": [
+        "licenses/web/lucide-react-0.577.0/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-4LjoFv2eEPwYDPg/CUdBJQSDfPyzXCRrVW1X7jrx/trgxnxkHFjnVZINbzvzxjN70dxychOfg+FTYwBiS3pQ5A==",
+      "license": "ISC + MIT (Feather portions)",
+      "lock": "node_modules/lucide-react",
+      "name": "lucide-react",
+      "origin": [
+        "node_modules/lucide-react/LICENSE"
+      ],
+      "project": "https://github.com/lucide-icons/lucide",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/lucide-react/-/lucide-react-0.577.0.tgz",
+      "version": "0.577.0"
+    },
+    {
+      "files": [
+        "licenses/web/pdfjs-dist-5.7.284/LICENSE",
+        "licenses/web/pdfjs-dist-5.7.284/cmaps/LICENSE",
+        "licenses/web/pdfjs-dist-5.7.284/iccs/LICENSE",
+        "licenses/web/pdfjs-dist-5.7.284/standard_fonts/LICENSE_FOXIT",
+        "licenses/web/pdfjs-dist-5.7.284/standard_fonts/LICENSE_LIBERATION",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_JBIG2",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_OPENJPEG",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_PDFJS_JBIG2",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_PDFJS_OPENJPEG",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_PDFJS_QCMS",
+        "licenses/web/pdfjs-dist-5.7.284/wasm/LICENSE_QCMS"
+      ],
+      "group": "web",
+      "integrity": "sha512-h4EdYQczmGhbOlqc3PPZwxevn7ApdWPbovAuWXOB/DjIyigSnwfy2oze7c6mRcSr9XgLp3eN3EeL4DyySTPMFw==",
+      "license": "Apache-2.0",
+      "lock": "node_modules/pdfjs-dist",
+      "name": "pdfjs-dist",
+      "origin": [
+        "node_modules/pdfjs-dist/LICENSE",
+        "node_modules/pdfjs-dist/cmaps/LICENSE",
+        "node_modules/pdfjs-dist/iccs/LICENSE",
+        "node_modules/pdfjs-dist/standard_fonts/LICENSE_FOXIT",
+        "node_modules/pdfjs-dist/standard_fonts/LICENSE_LIBERATION",
+        "node_modules/pdfjs-dist/wasm/LICENSE_JBIG2",
+        "node_modules/pdfjs-dist/wasm/LICENSE_OPENJPEG",
+        "node_modules/pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2",
+        "node_modules/pdfjs-dist/wasm/LICENSE_PDFJS_OPENJPEG",
+        "node_modules/pdfjs-dist/wasm/LICENSE_PDFJS_QCMS",
+        "node_modules/pdfjs-dist/wasm/LICENSE_QCMS"
+      ],
+      "project": "https://github.com/mozilla/pdf.js",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-5.7.284.tgz",
+      "version": "5.7.284"
+    },
+    {
+      "files": [
+        "licenses/web/react-19.3.1/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
+      "license": "MIT",
+      "lock": "node_modules/react",
+      "name": "react",
+      "origin": [
+        "node_modules/react/LICENSE"
+      ],
+      "project": "https://github.com/react/react",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+      "version": "19.3.1"
+    },
+    {
+      "files": [
+        "licenses/web/react-dom-19.3.1/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
+      "license": "MIT",
+      "lock": "node_modules/react-dom",
+      "name": "react-dom",
+      "origin": [
+        "node_modules/react-dom/LICENSE"
+      ],
+      "project": "https://github.com/react/react",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+      "version": "19.3.1"
+    },
+    {
+      "files": [
+        "licenses/web/scheduler-0.28.0/LICENSE"
+      ],
+      "group": "web",
+      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
+      "license": "MIT",
+      "lock": "node_modules/scheduler",
+      "name": "scheduler",
+      "origin": [
+        "node_modules/scheduler/LICENSE"
+      ],
+      "project": "https://github.com/react/react",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+      "version": "0.28.0"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-xglYA6q3XO5P3BNJYxVZ1IV7DLVjp1Py6nwag88YntrS+3vKHyYcMqXVS4ZztJmwz2uGvz1FWhI/4LgbR5uQDA==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas",
+      "name": "@napi-rs/canvas",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-hjhCKhntPv9+t4ckHymdx0phYNcVW+GKQR6Lzw2zE+pOVjOplSmtx9nNNknTjbEDLcuLZqA1y8ufKg1XfgftzQ==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-android-arm64",
+      "name": "@napi-rs/canvas-android-arm64",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-2PcswRaC7Ly645DGt88///zuFDhJxJYdKAs1uU3mfk1atYkXufgcgLfBpk6Tm12nCQBaNt1wpybuPZ4qOhTo8A==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-darwin-arm64",
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-ePNZtj7pNIva/siZMg+HmbeozkIjqUIYdoymH8HaA3qK7LfzFN4WMBM8G6HQ9ZC+H3+Dnn5pqtiXpgLykaPOhw==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-darwin-x64",
+      "name": "@napi-rs/canvas-darwin-x64",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-d5cDB48oWFGU8/XPhUOFAlySgb/VAu7D+s8fi55K1Pcfg8aPplHWqMgibhVLU8ky7Pyg/fuiVLz4Nf3JrSTuUA==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-arm-gnueabihf",
+      "name": "@napi-rs/canvas-linux-arm-gnueabihf",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm-gnueabihf/-/canvas-linux-arm-gnueabihf-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-rDxgxRu69RvDlX/bh9o22DxLsGr8EqsNgotL9+RwQE1S0b0cqeatqsw6aW45mukm0B42DIAaAacKaYQ8cqS1nw==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-arm64-gnu",
+      "name": "@napi-rs/canvas-linux-arm64-gnu",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-K3mDW66N+xT2/V439u1alFANiBUjdEx2gLiNYnCmUsva5jZMxWTjafBYwTzYK+EMFMHrUoabuU+T1BIP5CgbYQ==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-arm64-musl",
+      "name": "@napi-rs/canvas-linux-arm64-musl",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-musl/-/canvas-linux-arm64-musl-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-mooqUBTIsccZpnoQC4NgrC1v6C1vof39etLNMnBwCY+p0gajWJvAHLGQ6g/gGyS5YrpDW+GefSN4+Cvcr08UWw==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-riscv64-gnu",
+      "name": "@napi-rs/canvas-linux-riscv64-gnu",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-riscv64-gnu/-/canvas-linux-riscv64-gnu-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-1eCvkDCazm7FFhsT7DfGOdSaHgZVK3bt/dSBl5EWHOWmnz+I7j8tPseJqqD81NF+MH21jKUK4wQSDjN0mdhnTg==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-x64-gnu",
+      "name": "@napi-rs/canvas-linux-x64-gnu",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-20arT6lnI19S68qNlii73TSEDbECNgzMz2EpldC1V3mZFuRkeujXkcebRk0LRJe9SEUAooYiLokfMViY8IX7yA==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-linux-x64-musl",
+      "name": "@napi-rs/canvas-linux-x64-musl",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-musl/-/canvas-linux-x64-musl-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-DZFFT1wIAg37LJw37yhMRFfjATd3vTQzjZ1Yki8u2vhO6Hi5VE6BVaGQ1aaDu7xb4iMErz+9EOwjpS7xcxFeBw==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-win32-arm64-msvc",
+      "name": "@napi-rs/canvas-win32-arm64-msvc",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-win32-arm64-msvc/-/canvas-win32-arm64-msvc-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-optional/napi-rs-canvas-0.1.100/LICENSE"
+      ],
+      "group": "web-optional",
+      "integrity": "sha512-MyT1j3mHC2+Lu4pBi9mKyMJhtP6U7k7EldY7sj/uS5gJA65gTXt8MefJQXLJo5d/vZbuWmfxzkEUNc/urV3pHA==",
+      "license": "MIT",
+      "lock": "node_modules/@napi-rs/canvas-win32-x64-msvc",
+      "name": "@napi-rs/canvas-win32-x64-msvc",
+      "origin": [
+        "node_modules/@napi-rs/canvas/LICENSE"
+      ],
+      "project": "https://github.com/Brooooooklyn/canvas",
+      "shared_parent": "@napi-rs/canvas",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-0.1.100.tgz",
+      "version": "0.1.100"
+    },
+    {
+      "files": [
+        "licenses/web-tools/rollup-4.71.0/LICENSE.md"
+      ],
+      "group": "web-tools",
+      "integrity": "sha512-cQt7DdTdN2RZQ7zaGNMh9mJDAo2pP4KoX+WCp7Ud9Cr2I95VQf/WRHBcykiSh2q4lRri8Botoc1hZ1o6hJ17nQ==",
+      "license": "MIT",
+      "lock": "node_modules/rollup",
+      "name": "rollup",
+      "origin": [
+        "node_modules/rollup/LICENSE.md"
+      ],
+      "project": "https://github.com/rollup/rollup",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/rollup/-/rollup-4.71.0.tgz",
+      "version": "4.71.0"
+    },
+    {
+      "files": [
+        "licenses/web-tools/vite-7.3.8/LICENSE.md"
+      ],
+      "group": "web-tools",
+      "integrity": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw==",
+      "license": "MIT",
+      "lock": "node_modules/vite",
+      "name": "vite",
+      "origin": [
+        "node_modules/vite/LICENSE.md"
+      ],
+      "project": "https://github.com/vitejs/vite",
+      "shared_parent": "",
+      "source": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz",
+      "version": "7.3.8"
+    }
+  ],
+  "counts": {
+    "freezer": 6,
+    "interpreter": 1,
+    "python": 22,
+    "web": 8,
+    "web-optional": 12,
+    "web-tools": 2
+  },
+  "groups": {
+    "freezer": "macOS 封装工具与随附运行组件",
+    "interpreter": "Python 解释器与标准库",
+    "python": "服务端运行依赖",
+    "web": "浏览器生产依赖",
+    "web-optional": "PDF.js 的可选 Node.js 平台组件",
+    "web-tools": "网页构建工具补充说明"
+  },
+  "schema": 1
+}
