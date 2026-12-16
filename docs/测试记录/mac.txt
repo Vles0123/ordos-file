@@ -1,0 +1,15 @@
+52 components, 55 original license files, 44 native component declarations
+NOTICE generated
+52 components, 55 original license files, 44 native component declarations
+NOTICE verified
+CPython runtime configuration preserved, 42 development path fields omitted.
+本地服务已构建，内置 PDF 解析通过。
+Staged bundle verified: 140 files, 795 frozen modules, 24 Mach-O files, 58 NOTICE checksums
+B 1.2.0 · 本地收件、Pillow、演示附件、品牌及 arm64 已确认，未含可选 OCR 模型和引擎
+Staged bundle verified: 141 files, 795 frozen modules, 24 Mach-O files, 58 NOTICE checksums
+B 1.2.0 · 本地收件、Pillow、演示附件、品牌及 arm64 已确认，未含可选 OCR 模型和引擎
+通过 · 应用、启动器、服务及动态库的严格签名与链接检查
+通过 · 收件 FP-0128 原文匹配 129,600.00 元，V2 → V3 差额 -1,620.00 元、-1.50 吨，补存发票未改票款
+通过 · 独立浏览器会话、模拟私聊发票与去重、确认补存、项目群图片、PNG/JPEG/WebP 原件核验
+通过 · ZIP 解压与签名、静默启动、目录持久化、PDF 解析、EML 复核、备份校验、工作区互斥、进程隔离、端口回退及退出
+通过 · 36 项前端入口与静态资源逐字节一致，DOCX、XLSX、PPTX 解析可用

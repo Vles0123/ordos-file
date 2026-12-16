@@ -1,0 +1,5 @@
+1.2 cookie, project visibility, consent, filtering, pause/resume at 131072 bytes and V1 passed
+Atomic Word V2, identical-byte dedup, remote V3 and explicit V4 passed
+Offline recovery V5, local-only deletion and restart index persistence passed
+Archive pauses uploads, isolated data and journal isolation, logout and quit passed
+NEXUS_DESKTOP_12_LOCAL_E2E_PASS

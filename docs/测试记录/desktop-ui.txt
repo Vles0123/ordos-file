@@ -1,0 +1,9 @@
+Login / preview / explicit consent / skipped entries OK
+Rate limit / pause-drain / resume / version 1 OK; interrupted after 393216 bytes
+Atomic save / identical bytes deduplication OK
+Remote conflict / explicit version append OK
+Server outage and automatic recovery OK
+Packaged DOCX / CSV / TXT automatic collection and V1 + V2 extraction OK
+Project archive stops further transfers OK
+Delete-local-only / narrow layout / stop / logout / quit / index privacy OK
+NEXUS_DESKTOP_12_E2E_PASS

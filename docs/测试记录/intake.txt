@@ -1,0 +1,10 @@
+start it-body,1027,1027,773,773
+start-mobile it-body,355,355,644,644
+invoice it-body,1027,1027,773,773
+invoice-small it-body,931,931,639,698
+invoice-phone it-body,370,370,713,1226
+origin it-body,1027,1027,733,733
+photo it-body,1027,1027,773,773
+photo-mobile it-body,370,370,713,1017
+archived it-body,1027,1027,733,733
+PASS workbench / intake / nested file compare / preview / source / mobile temporary data only

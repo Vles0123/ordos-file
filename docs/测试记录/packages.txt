@@ -1,0 +1,3 @@
+PASS Nexus-1.2.0-macOS-arm64.zip 982c5ab3e1ca 35 static assets incl. latest frontend
+PASS NexusDemo-1.2-windows-amd64.zip c004716e13cd 35 static assets incl. latest frontend
+PASS 5 desktop targets and checksums a1c2da6a7da0
