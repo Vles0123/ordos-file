@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>脉络桌面助手 · 1.2</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.5M7 16.5h.5"/></symbol>
+ <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="4"/><path d="M4.5 21v-1.5a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6V21"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M7.5 10.5v-3a4.5 4.5 0 1 1 9 0v3M12 14.5V17"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12S5.5 4.5 12 4.5 22 12 22 12s-3.5 7.5-10 7.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="m3 3 18 18M4.3 7.3C2.8 9.1 2 12 2 12s3.5 7.5 10 7.5c1.6 0 2.8-.4 4.1-1.1m3.4-2.7C21 14 22 12 22 12s-3.5-7.5-10-7.5c-.9 0-1.7.1-2.5.3M9 10.5a3.3 3.3 0 0 0 4.3 4.3"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M4.5 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/></symbol>
+ <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.2 5.5a9 9 0 1 0 11.6 0"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2.8 8 3.1V12c0 5.5-5 8.3-8 9.5C9 20.3 4 17.5 4 12V5.9zM8.7 12.3l2.2 2.3 4.7-5.1"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 13.5-4L20 8.5M20 4v4.5h-4.5M20 14A8 8 0 0 1 6.5 18L4 15.5M4 20v-4.5h4.5"/></symbol>
+ <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></symbol>
+ <symbol id="i-project" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13.5" rx="2"/><path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7M8 7v13m8-13v13"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8.3L14 3ZM14 3v5.3h5M9 12h6M9 16h4"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+ <symbol id="i-sync" viewBox="0 0 24 24"><path d="M12 21V11m-4 4 4-4 4 4M5.5 17.4A5 5 0 0 1 6 8a6.4 6.4 0 0 1 12.3.9 4.5 4.5 0 0 1 .7 8.6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5 10 18 20 7"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.5"/></symbol>
+ <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0H4ZM12 15l5-6"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</svg>
+<main id="login" class="gateway">
+ <section class="intro">
+  <div class="brand"><img alt="" src="/mark.svg"><strong>脉络</strong><span>NEXUS 1.2</span></div>
+  <div class="pitch">
+   <svg class="illustration" viewBox="0 0 380 252" fill="none" aria-hidden="true">
+    <defs>
+     <linearGradient id="paper" x2=".85" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ced6ff"/></linearGradient>
+     <linearGradient id="folder-back" x2="1" y2=".8"><stop stop-color="#a6a6ff"/><stop offset="1" stop-color="#6258d8"/></linearGradient>
+     <linearGradient id="folder-face" x2=".35" y2="1"><stop stop-color="#aca4ff"/><stop offset="1" stop-color="#6566e6"/></linearGradient>
+     <linearGradient id="tile" x2=".35" y2="1"><stop stop-color="#928fff" stop-opacity=".32"/><stop offset="1" stop-color="#767ae7" stop-opacity=".05"/></linearGradient>
+    </defs>
+    <g stroke="#b5b5ff" stroke-opacity=".33" stroke-linejoin="round" stroke-width="1.2">
+     <path d="M3 133h38q9 0 14 7l32 42q5 7 14 7h49M72 53h46q9 0 14 7l30 40M236 81l25-34q5-7 14-7h65M278 171h31q9 0 14-7l30-40h22" stroke-dasharray="4 5"/>
+     <path d="m95 195 60 37q9 6 18 1l112-59M214 36l99 56q9 5 9 16v30" stroke-opacity=".16"/>
+     <circle cx="42" cy="132" r="5" fill="#7671c4"/><circle cx="70" cy="53" r="4"/><circle cx="342" cy="40" r="4"/><circle cx="322" cy="137" r="4"/><path d="M113 180v-75l90-50 86 49v78l-89 47z" fill="url(#tile)" stroke-opacity=".17"/>
+    </g>
+    <g transform="translate(53 77) rotate(-12)">
+     <rect width="48" height="60" rx="9" fill="#8888ed" fill-opacity=".22" stroke="#babaff" stroke-opacity=".6"/>
+     <path d="M12 31h23M12 39h16M12 47h11" stroke="#cfceff" stroke-linecap="round" stroke-width="2.7"/>
+     <rect x="11" y="11" width="13" height="12" rx="3" fill="#bcf2f4"/>
+    </g>
+    <path d="M109 102a11 11 0 0 1 11-11h44q6 0 10 5l9 11h82a12 12 0 0 1 12 12v65a13 13 0 0 1-13 13H122a13 13 0 0 1-13-13Z" fill="url(#folder-back)" stroke="#bbbdff" stroke-width="1.6"/>
+    <g transform="rotate(-9 190 110)">
+     <rect x="138" y="46" width="102" height="119" rx="10" fill="url(#paper)"/>
+     <rect x="153" y="63" width="21" height="21" rx="5" fill="#817de7"/>
+     <path d="M184 69h35m-35 9h21M153 97h68m-68 11h59" stroke="#b5b9e5" stroke-width="4" stroke-linecap="round"/>
+     <path d="M159 70h9m-9 4h6" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(8 228 96)">
+     <rect x="205" y="65" width="58" height="76" rx="7" fill="#f7faff" stroke="#c1c9f5"/>
+     <rect x="215" y="77" width="38" height="25" rx="4" fill="#d6e0ff"/>
+     <path d="m215 100 11-13 11 10 9-7 7 10v2h-38z" fill="#94a6ec"/>
+    </g>
+    <path d="M96 130a10 10 0 0 1 10-12h174a10 10 0 0 1 10 12l-12 59a15 15 0 0 1-15 12H123a15 15 0 0 1-15-12Z" fill="url(#folder-face)" stroke="#d4d5ff" stroke-width="1.5"/>
+    <path d="M178 174v-26a2 2 0 0 1 3.5-1.5l23 25a2 2 0 0 0 3.5-1.5v-26m-30 30 9-11m12-8 9-11" stroke="#e4e6ff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="178" cy="174" r="4" fill="white"/><circle cx="208" cy="144" r="4" fill="white"/>
+    <circle cx="270" cy="185" r="25" fill="#68e1ce" stroke="#323368" stroke-width="5"/>
+    <path d="m260 185 7 7 13-14" stroke="#232459" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#cdd2ff"><circle cx="124" cy="42" r="2.5"/><circle cx="300" cy="63" r="2"/><circle cx="83" cy="188" r="2"/><circle cx="317" cy="204" r="3"/></g>
+   </svg>
+   <h1>照常保存，自动归集。</h1>
+   <p>文件保存在工作目录，修改会成为项目的新版本。你可以随时暂停。</p>
+  </div>
+  <div class="intro-foot">桌面助手 <span>v1.2</span></div>
+ </section>
+ <section class="sign-in">
+  <form id="login-form" autocomplete="off">
+   <h2>连接企业服务</h2>
+   <p id="platform-hint" class="caption">使用脉络 1.2 版账号登录，选择归集范围。</p>
+   <label for="endpoint">服务地址</label>
+   <div class="field"><svg><use href="#i-server"/></svg><input type="url" id="endpoint" maxlength="500" required autocomplete="off" spellcheck="false" value="http://127.0.0.1:18736"></div>
+   <label class="check warning" id="http-note" hidden><input type="checkbox" id="allow-lan">我确认这是可信内网，了解 HTTP 会明文传输密码和文件。</label>
+   <label for="username">账号</label>
+   <div class="field"><svg><use href="#i-person"/></svg><input id="username" required maxlength="150" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入企业账号"></div>
+   <label for="password">密码</label>
+   <div class="field"><svg><use href="#i-lock"/></svg><input id="password" type="password" required maxlength="512" placeholder="输入密码" autocomplete="off"><button type="button" class="icon" id="reveal" aria-label="显示密码" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div>
+   <button id="connect" class="btn primary wide">登录并设置归集 <svg><use href="#i-next"/></svg></button>
+   <p class="hint secure"><svg><use href="#i-shield"/></svg>助手不保存账号密码，退出后需重新登录</p>
+  </form>
+  <button class="text exit" data-action="quit"><svg><use href="#i-power"/></svg>退出助手</button>
+ </section>
+</main>
+<main id="desk" hidden>
+ <header class="bar">
+  <div class="brand"><img src="/mark.svg" alt=""><strong>脉络</strong><span>桌面助手 1.2</span></div>
+  <div class="identity"><span id="demo" class="pill" hidden>演示环境</span><span class="avatar" id="avatar"></span><span id="user"></span><button class="text" data-action="logout">退出登录</button></div>
+ </header>
+ <div class="content">
+  <section id="setup">
+   <div class="section-title"><div><h1>设置文件归集</h1><p class="caption">选择一个企业授权的项目文件夹。预览时只读取文件名、大小和修改时间等信息。</p></div></div>
+   <div class="setup-grid">
+    <section class="card inputs">
+     <div class="label-row"><label for="project">目标项目</label><button class="text accent" data-action="projects"><svg><use href="#i-refresh"/></svg>刷新</button></div>
+     <div class="field"><svg><use href="#i-project"/></svg><select id="project"><option value="">选择接收文件的项目</option></select></div>
+     <p class="hint" id="empty-projects" hidden>当前没有可用项目。请在业务端签约创建项目，或联系管理员核对权限。</p>
+     <label for="path">本机工作目录</label>
+     <div class="field"><svg><use href="#i-folder"/></svg><input id="path" type="text" maxlength="4096" autocomplete="off" spellcheck="false" placeholder="粘贴文件夹完整路径"><button class="text accent" id="choose" data-action="choose">浏览</button></div>
+     <p class="hint" id="confirmed-path" hidden></p>
+     <label for="speed">上传限速</label>
+     <div class="field"><svg><use href="#i-speed"/></svg><select id="speed"><option value="256">256 KiB/s</option><option value="512">512 KiB/s</option><option value="1024" selected>1 MiB/s</option><option value="2048">2 MiB/s</option><option value="5120">5 MiB/s</option><option value="10240">10 MiB/s</option><option value="0">不限速</option></select></div>
+     <button class="btn wide" id="preview-btn" data-action="preview" disabled>预览归集范围 <svg><use href="#i-next"/></svg></button>
+    </section>
+    <section class="card scope">
+     <div id="scope-intro">
+      <div class="mark-circle"><svg><use href="#i-shield"/></svg></div>
+      <h2>文件如何进入项目</h2>
+      <ul class="rules">
+       <li>开始后，归集指定目录及其子目录内已有和新增的办公文档、图片。</li>
+       <li>文件保存稳定后校验内容，重复保存相同内容只保留一个版本。</li>
+       <li>单向传输，不改写本机文件。本机删除文件，项目里仍保留历史版本。</li>
+      </ul>
+     </div>
+     <div id="review" hidden>
+      <div class="label-row"><h2>确认归集范围</h2><button class="text accent" id="inspect">查看明细</button></div>
+      <p id="scope-count"></p>
+      <p class="hint" id="scope-skip"></p>
+      <div id="samples"></div>
+      <label class="check"><input type="checkbox" id="confirm">我有权将此目录及子目录内符合条件的现有和新增文件归入所选项目。</label>
+      <button class="btn primary wide" id="start" data-action="start" disabled><svg><use href="#i-sync"/></svg>开启自动归集</button>
+     </div>
+     <details id="formats"><summary>文件类型与跳过规则</summary><p id="extensions"></p><p>跳过隐藏项、链接、空文件、常见临时文件和部分敏感名称。名称筛选不能判断内容是否涉密，请只选择专用目录。</p></details>
+    </section>
+   </div>
+  </section>
+  <section id="task" hidden>
+   <div class="section-title"><div><div class="headline"><h1>自动归集</h1><span id="phase" class="pill"></span></div><p class="caption" id="task-hint"></p></div>
+    <div class="actions"><button class="btn" id="pause" data-action="pause"><svg><use href="#i-pause"/></svg>暂停</button><button class="btn" id="resume" data-action="resume"><svg><use href="#i-play"/></svg>继续</button><button class="btn" data-action="stop"><svg><use href="#i-stop"/></svg>停止</button></div>
+   </div>
+   <div class="notice" id="fault" role="alert" hidden></div>
+   <section class="card active">
+    <div class="flow">
+     <div class="location"><div class="box-icon"><svg><use href="#i-folder"/></svg></div><div><span>本机工作目录</span><strong id="task-path"></strong></div></div>
+     <div class="direction"><svg><use href="#i-next"/></svg></div>
+     <div class="location"><div class="box-icon"><svg><use href="#i-project"/></svg></div><div><span id="task-customer"></span><strong id="task-project"></strong></div></div>
+    </div>
+    <div class="metrics">
+     <div><span>已归集</span><strong id="synced"></strong></div>
+     <div><span>等待或传输中</span><strong id="pending"></strong></div>
+     <div><span>待处理</span><strong id="issues"></strong></div>
+     <div><span>已归集大小</span><strong id="bytes"></strong></div>
+     <div class="rate"><label for="rate">上传限速</label><select id="rate"></select></div>
+    </div>
+   </section>
+   <section class="card activity">
+    <div class="activity-bar"><h2>归集明细</h2><span id="last" class="hint"></span><button class="text accent" id="refresh" data-action="refresh"><svg><use href="#i-refresh"/></svg>立即检查</button></div>
+    <div id="rows"></div>
+    <p id="no-files" hidden>等待保存文件</p>
+    <div class="footnote"><span id="skip"></span><span id="showing"></span></div>
+   </section>
+  </section>
+  <footer><span id="connected"></span><button class="text" data-action="quit"><svg><use href="#i-power"/></svg>退出助手</button></footer>
+ </div>
+</main>
+<main id="closed" hidden><img src="/mark.svg" alt=""><h1 id="closed-title">助手已退出</h1><p id="closed-body">归集已停止。你可以关闭此窗口。</p></main>
+<div id="toast" role="alert" hidden><span id="toast-text"></span><button class="icon" id="dismiss" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+<dialog id="scope-dialog" aria-labelledby="scope-title">
+ <div class="label-row"><h2 id="scope-title">归集范围预览</h2><button id="close-scope" class="icon" aria-label="关闭明细"><svg><use href="#i-close"/></svg></button></div>
+ <p id="skip-reasons"></p>
+ <div class="field"><svg><use href="#i-file"/></svg><input id="scope-query" placeholder="按文件名或相对路径筛选" autocomplete="off" aria-label="筛选文件"></div>
+ <div id="scope-results"></div>
+ <div class="label-row"><span class="hint" id="page-text"></span><div class="actions"><button id="page-back" class="text accent">上一页</button><button id="page-next" class="text accent">下一页</button></div></div>
+</dialog>
+<dialog id="modal" aria-labelledby="modal-title"><h2 id="modal-title"></h2><p id="modal-body"></p><div class="actions"><button class="btn" id="cancel">取消</button><button class="btn primary" id="accept">确定</button></div></dialog>
+</body></html>
