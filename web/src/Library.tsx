@@ -39,6 +39,7 @@ function Result({p,hit,map,archive}:{p:Desk;hit:Hit;map:FileIndex;archive:(x:Arc
   const older=v.id===latest.id
   const compare=sent?.version.id!==latest.id&&sent?sent.version:!older?v:versions[1]
   const show=()=>p.openFile(v.id)
+  const facet=r.facets.get(v.id)
   return <article className="nx-file-row">
     <div className="nx-result-left"><FileStamp name={v.name} size={43}/></div>
     <div className="nx-file-info">
@@ -53,6 +54,8 @@ function Result({p,hit,map,archive}:{p:Desk;hit:Hit;map:FileIndex;archive:(x:Arc
         {!r.projectIds.length&&r.opportunityIds.map(id=><button key={id} onClick={()=>p.go('opportunities',id)}><ChevronRight size={13}/>{map.ix.opportunity(id)?.title}</button>)}
         <ProjectLine p={p} map={map} r={r} v={v}/>
       </div>
+      {facet&&<div className="rs-file-tags"><span>{facet.line}</span><span>{facet.material}</span>{facet.date!==shortDate(v.created_at)&&<span>业务日期 {facet.date}</span>}
+        {facet.projects.length===1&&<button onClick={()=>p.go('timeline',facet.projects[0])}><CalendarDays size={13}/>项目历程</button>}</div>}
       <Reference v={v} snippet={snippet}/>
       {snippet&&isAI(v)&&<Reference v={v}/>}
       {sent&&<Evidence p={p} record={r} v={v}/>}
@@ -109,7 +112,7 @@ export default function Library(p:Desk){
   function goPage(index:number){setPage(index);document.querySelector('.nx-results')?.scrollIntoView({block:'start'})}
   const sample=map.records.find(r=>r.sent.length&&r.sent[0].version.id!==r.latest.id&&!r.doc.archived)
   return <div className="nx-library">
-    <PageTitle title={global?'搜索结果':'文件库'} subtitle={global?'在当前授权范围内查询原文、历史版本、发件留档和业务对象。':'原件统一保存，可通过客户、年度、商机或项目找到。'}>
+    <PageTitle title={global?'搜索结果':'文件库'} subtitle={global?'在当前授权范围内查询原文、历史版本、发件留档和业务对象。':'按客户、项目、月份和业务类型交叉查找，同一份原件只保存一次。'}>
       <Button icon={Fingerprint} onClick={()=>p.check()}>核验文件</Button>
       <Button variant="primary" icon={UploadCloud} onClick={()=>p.add({customer_id:filter.customer,project_id:filter.project,opportunity_id:filter.opportunity})}>上传文件</Button>
     </PageTitle>
@@ -135,6 +138,12 @@ export default function Library(p:Desk){
           <select className="control" aria-label="按版本查找" value={filter.status} onChange={e=>patch({status:e.target.value})}>
             <option value="">全部版本状态</option><option value="multiple">有修订版</option><option value="sent">有发件留档</option><option value="changed">发件版与最新版本不同</option>
           </select>
+          <select className="control" aria-label="按月份查找" value={filter.month} onChange={e=>patch({month:e.target.value})}>
+            <option value="">全部月份</option>{Array.from({length:12},(_,i)=><option value={String(i+1).padStart(2,'0')} key={i}>{i+1} 月</option>)}</select>
+          <select className="control" aria-label="按业务类型查找" value={filter.line} onChange={e=>patch({line:e.target.value})}>
+            <option value="">全部业务类型</option>{s.lines.map(x=><option key={x}>{x}</option>)}</select>
+          <select className="control" aria-label="按资料类别查找" value={filter.material} onChange={e=>patch({material:e.target.value})}>
+            <option value="">全部资料类别</option>{s.materials.map(x=><option key={x}>{x}</option>)}</select>
           <label className="nx-check"><input type="checkbox" checked={filter.archive} onChange={e=>patch({archive:e.target.checked,customer:'',opportunity:'',project:''})}/>含归档</label>
         </div>}
         {s.config.demo&&sample&&!deferred&&!filterCount&&<div className="nx-try"><Sparkles size={14}/> 试试搜索
@@ -157,7 +166,7 @@ export default function Library(p:Desk){
           action={term||filterCount?<Button variant="soft" onClick={reset}>清空条件</Button>:<Button variant="soft" onClick={()=>p.add()}>上传文件</Button>}/>}
         <Pager count={list.length} page={actual} size={limit} change={goPage}/>
       </section>
-      <div className="nx-small">年度依据文件入库、关联业务和发送日期。全文搜索覆盖已提取的内容，每个词最多取 100 个正文匹配版本。AI 参考需要结合原件复核。</div>
+      <div className="nx-small">月份和年度按入库、业务、走访及发送日期匹配。未标注的业务类型依据文件名或项目推断。全文搜索覆盖已提取的内容，每个词最多取 100 个正文匹配版本。AI 参考需要结合原件复核。</div>
     </div>
     {archive&&<ArchivePrompt p={p} close={()=>setArchive(undefined)} target={archive}/>}
   </div>

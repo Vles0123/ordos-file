@@ -25,17 +25,17 @@ struct Options: Sendable {
         headless = env["NEXUS_MAC_HEADLESS"] == "1"
         if headless {
             guard let configured = Int(env["NEXUS_PORT"] ?? ""),
-                  (1024...65535).contains(configured), configured != 8731, configured != 18732, configured != 18735, configured != 18736,
+                  (1024...65535).contains(configured), configured != 8731, configured != 18732, configured != 18735, configured != 18738,
                   let dir = env["NEXUS_DATA_DIR"], dir.hasPrefix("/") else {
                 throw LaunchError("静默测试需使用独立的绝对数据路径和临时端口。")
             }
             port = configured
             data = URL(fileURLWithPath: dir, isDirectory: true).standardizedFileURL
         } else {
-            port = 18736
+            port = 18738
             let support = try FileManager.default.url(for: .applicationSupportDirectory,
                                                       in: .userDomainMask, appropriateFor: nil, create: false)
-            data = support.appendingPathComponent("NexusFiles12/Demo", isDirectory: true)
+            data = support.appendingPathComponent("NexusFiles13/Demo", isDirectory: true)
         }
         guard let resources = Bundle.main.resourceURL else {
             throw LaunchError("应用资源不完整，请重新解压整个应用。")
@@ -109,7 +109,7 @@ final class ServiceSupervisor: @unchecked Sendable {
                   fields["app"] as? String == "nexus", fields["ok"] as? Bool == true,
                   fields["demo"] as? Bool == true,
                   fields["mail_mode"] as? String == "local", fields["ui_ready"] as? Bool == true,
-                  fields["version"] as? String == "1.2.0" else { return }
+                  fields["version"] as? String == "1.3.1" else { return }
             result.state = .ready
         }
         task.resume()
@@ -146,7 +146,7 @@ final class ServiceSupervisor: @unchecked Sendable {
         let fs = FileManager.default
         guard fs.isExecutableFile(atPath: options.executable.path),
               fs.fileExists(atPath: options.web.appendingPathComponent("index.html").path) else {
-            throw LaunchError("应用文件不完整，请重新打开完整的“脉络 Nexus 1.2.app”。")
+            throw LaunchError("应用文件不完整，请重新打开完整的“脉络 Nexus 1.3.app”。")
         }
         let child = Process()
         child.executableURL = options.executable
@@ -201,7 +201,7 @@ final class ServiceSupervisor: @unchecked Sendable {
             lock.unlock()
             return
         }
-        throw LaunchError("未能取得 1.2 版本机端口。请检查服务日志或是否已启动同一份应用。")
+        throw LaunchError("未能取得 1.3 版本机端口。请检查服务日志或是否已启动同一份应用。")
     }
 
     var ownerPID: Int32 {
@@ -254,10 +254,10 @@ final class MenuController: NSObject, NSApplicationDelegate {
     let service: ServiceSupervisor
     private var status: NSStatusItem!
     private let state = NSMenuItem(title: "正在启动本地服务…", action: nil, keyEquivalent: "")
-    private let open = NSMenuItem(title: "打开 1.2 版工作台", action: nil, keyEquivalent: "o")
+    private let open = NSMenuItem(title: "打开 1.3 版工作台", action: nil, keyEquivalent: "o")
     private let folder = NSMenuItem(title: "打开数据目录", action: nil, keyEquivalent: "")
     private let ai = NSMenuItem(title: "允许使用本机 qwen-fast", action: nil, keyEquivalent: "")
-    private let quit = NSMenuItem(title: "退出脉络 1.2 版", action: nil, keyEquivalent: "q")
+    private let quit = NSMenuItem(title: "退出脉络 1.3 版", action: nil, keyEquivalent: "q")
     private var loading = false
     private var quitting = false
 
@@ -265,15 +265,15 @@ final class MenuController: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let icon = Bundle.main.url(forResource: "Nexus12", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
-            ?? NSImage(systemSymbolName: "tray.and.arrow.down", accessibilityDescription: "脉络 1.2 版")
+        let icon = Bundle.main.url(forResource: "Nexus13", withExtension: "icns").flatMap(NSImage.init(contentsOf:))
+            ?? NSImage(systemSymbolName: "tray.and.arrow.down", accessibilityDescription: "脉络 1.3 版")
         icon?.size = NSSize(width: 21, height: 21)
         icon?.isTemplate = false
         status.button?.image = icon
-        status.button?.toolTip = "脉络 Nexus 1.2"
+        status.button?.toolTip = "脉络 Nexus 1.3"
         let menu = NSMenu()
         menu.autoenablesItems = false
-        let heading = NSMenuItem(title: "脉络 Nexus 1.2 · 文件关系", action: nil, keyEquivalent: "")
+        let heading = NSMenuItem(title: "脉络 Nexus 1.3 · 文件关系", action: nil, keyEquivalent: "")
         heading.isEnabled = false
         state.isEnabled = false
         menu.addItem(heading)
@@ -306,7 +306,7 @@ final class MenuController: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let popup = NSAlert()
         popup.alertStyle = .warning
-        popup.messageText = "脉络 Nexus 1.2"
+        popup.messageText = "脉络 Nexus 1.3"
         popup.informativeText = message
         popup.addButton(withTitle: "知道了")
         popup.runModal()
@@ -329,7 +329,7 @@ final class MenuController: NSObject, NSApplicationDelegate {
                 case .success:
                     self.state.title = "运行中 · 127.0.0.1:\(supervisor.port)"
                     self.folder.isEnabled = true
-                    self.quit.title = "退出脉络 1.2 版并关闭本地服务"
+                    self.quit.title = "退出脉络 1.3 版并关闭本地服务"
                     NSWorkspace.shared.open(supervisor.address)
                 case .failure(let error):
                     self.state.title = "服务暂不可用 · 可重新打开"

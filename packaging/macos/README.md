@@ -1,15 +1,15 @@
-# 脉络 Nexus 1.2 · 文件关系
+# 脉络 Nexus 1.3 · 文件关系
 
 这是 Apple 芯片 Mac 的本地演示应用，目标系统为 macOS 13 或以上。原生菜单栏程序负责启动和关闭本机服务，工作台在默认浏览器中使用。包内含虚构样例、网页、Python 运行时和服务端。运行时无需安装 Python、Node.js、Docker 或其他模型。
 
 ## 打开和退出
 
-1. 将 `Nexus-1.2.0-macOS-arm64.zip` 解压至本机非同步目录，保留完整的“脉络 Nexus 1.2.app”。
-2. 双击应用，等默认浏览器打开。菜单栏图标能重新打开工作台、进入 1.2 版数据目录或退出。
-3. 工作台使用 `127.0.0.1` 上的本机服务。首选端口为 `18736`，已被占用时会由系统分配空闲端口，实际地址显示在菜单里。启动器不会接入或关闭已占用端口的其他服务。
+1. 将 `Nexus-1.3.1-macOS-arm64.zip` 解压至本机非同步目录，保留完整的“脉络 Nexus 1.3.app”。
+2. 双击应用，等默认浏览器打开。菜单栏图标能重新打开工作台、进入 1.3 版数据目录或退出。
+3. 工作台使用 `127.0.0.1` 上的本机服务。首选端口为 `18738`，已被占用时会由系统分配空闲端口，实际地址显示在菜单里。启动器不会接入或关闭已占用端口的其他服务。
 4. 退出前请等上传、归档和备份操作完成。退出菜单栏程序会关闭它启动的服务。数据在下次启动时保留，更换应用或演示机前请先导出并校验加密备份。
 
-1.2 版的标识为 `local.nexusfiles.intake.v12`，数据保存在 `~/Library/Application Support/NexusFiles12/Demo`，服务日志为该目录的 `service.log`。1.2 版使用独立的浏览器登录 Cookie，不读取或迁移 A 版演示目录。同一 1.2 版目录同一时间只允许一份应用写入。
+1.3 版的标识为 `local.nexusfiles.research.v13`，数据保存在 `~/Library/Application Support/NexusFiles13/Demo`，服务日志为该目录的 `service.log`。1.3 版使用独立的浏览器登录 Cookie，不读取或迁移 A 版演示目录。同一 1.3 版目录同一时间只允许一份应用写入。
 
 ## 本地演示范围
 
@@ -30,14 +30,14 @@ npm --prefix web run build
 NEXUS_PREFLIGHT=1 bash packaging/macos/build.sh
 ```
 
-预检成功后，包保存在项目同级 `mac-build/preflight/`。正式构建时运行 `bash packaging/macos/build.sh`，成功后替换 `mac-build/` 中同名的 1.2 版应用和 ZIP。可以用绝对路径设置 `NEXUS_BUILD_DIR` 和 `NEXUS_BUILD_PYTHON`。若使用预先构建的网页，可通过 `NEXUS_WEB_DIR` 指定目录，源码的 `web/node_modules` 仍需可用于生成第三方组件声明。
+预检成功后，包保存在项目同级 `mac-build/preflight/`。正式构建时运行 `bash packaging/macos/build.sh`，成功后替换 `mac-build/` 中同名的 1.3 版应用和 ZIP。可以用绝对路径设置 `NEXUS_BUILD_DIR` 和 `NEXUS_BUILD_PYTHON`。若使用预先构建的网页，可通过 `NEXUS_WEB_DIR` 指定目录，源码的 `web/node_modules` 仍需可用于生成第三方组件声明。
 
 打包过程在独立目录中生成并验证 NOTICE，复制网页后仅调整副本的浏览器标题。图标由同一份 `mark.svg` 渲染。PyInstaller 配方保留一份签名的 Pillow 动态库，检查收件模块、图片读取模块、文档解析、外部路径和第三方声明，并排除 OCR 引擎与模型文件。ZIP 使用 UTF-8 文件名，保留可执行权限。
 
 ## 复验发布包
 
 ```sh
-archive="../mac-build/preflight/Nexus-1.2.0-macOS-arm64.zip"
+archive="../mac-build/preflight/Nexus-1.3.1-macOS-arm64.zip"
 ../mac-build/.venv/bin/python packaging/macos/release.py "$archive"
 ../mac-build/.venv/bin/python packaging/macos/smoke.py "$archive"
 ```

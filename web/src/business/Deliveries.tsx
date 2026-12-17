@@ -29,14 +29,14 @@ export function Deliveries({p}:{p:Biz}) {
 }
 
 export function DeliveryButton({p,projectId}:{p:Biz;projectId?:string}) {
-  if(!p.ix.manage||projectId&&!p.ix.projectOpen(projectId))return null
+  if(!p.ix.manage||projectId&&(!p.ix.projectOpen(projectId)||p.ix.project(projectId)?.status==='completed'))return null
   return <Button variant="primary" size={projectId?'sm':'md'} icon={Plus}
     onClick={()=>p.edit({type:'delivery',projectId})}>新建交付批次</Button>
 }
 
 export function DeliveryBadge({d}:{d:Delivery}) {
   return <Badge tone={deliveryTone[d.status]} dot>
-    {d.status==='sent'?d.mode==='local'?'已完成 · 模拟':'已完成':deliveryLabels[d.status]}
+    {d.status==='sent'?d.mode==='local'?'已发送 · 模拟':'已发送':deliveryLabels[d.status]}
   </Badge>
 }
 
@@ -74,12 +74,12 @@ export function DeliveryList({p,project}:{p:Biz;project?:Project}) {
     {title:'',width:'34px',cell:()=> <ChevronRight size={16} className="biz-chevron"/>},
   ]
   return <>
-    {!project?<PageTitle title="交付记录" subtitle="按发送年度查看已完成批次。待交付按计划日期统计，无计划日期时按创建日期。"
+    {!project?<PageTitle title="交付记录" subtitle="按发送年度查看已发批次。待交付按计划日期统计，无计划日期时按创建日期。"
       actions={ix.manage?<DeliveryButton p={p}/>:<Badge>只读</Badge>}/>:
       <div className="biz-subhead"><h3>分批交付与邮件凭证</h3><DeliveryButton p={p} projectId={project.id}/></div>}
     {!project&&!archived&&<Stats items={[
       {label:'待交付批次',value:open.length,info:open.filter(d=>past(d.due_date)).length+' 批已逾期',icon:CalendarClock,tone:open.length?'amber':'gray'},
-      {label:'已完成批次',value:sent.length,info:'发件后计完成',icon:CircleCheck,tone:'green'},
+      {label:'已发送批次',value:sent.length,info:'客户验收另行登记',icon:CircleCheck,tone:'green'},
       {label:'留档邮件',value:sent.filter(d=>d.message_id).length,info:sent.filter(d=>d.mode==='local').length+' 封为本地模拟',icon:MailCheck},
       {label:'实发版与最新不同',value:revised.length,info:'可对比两个版本',icon:FileDiff,tone:'purple'},
     ]}/>}
@@ -88,7 +88,7 @@ export function DeliveryList({p,project}:{p:Biz;project?:Project}) {
       <div className="biz-toolbar">
         <Segments<View> label="交付状态" value={view} onChange={setView} options={[
           {value:'all',label:'全部',count:all.length},{value:'open',label:'待交付',count:open.length},
-          {value:'sent',label:'已完成',count:sent.length},{value:'changed',label:'版本有变',count:revised.length},
+          {value:'sent',label:'已发送',count:sent.length},{value:'changed',label:'版本有变',count:revised.length},
         ]}/>
         <div className="biz-filters">
           <Find value={query} setValue={setQuery} label="搜索批次、附件或收件人"/>
@@ -186,7 +186,7 @@ function DeliveryDetail({p,d}:{p:Biz;d:Delivery}) {
       </>}/>
     <ArchivedNote item={d} parentClosed={!parentOpen}/>
     {sent?<Notice tone={local?'blue':'green'}>
-      {local?'已完成本地模拟发送，未向外部邮箱投递。':'邮件服务器已接受，按发件时间记为交付完成。'}客户签收情况需另行核实。
+      {local?'已完成本地模拟发送，未向外部邮箱投递。':'邮件服务器已接受。'}客户签收情况需另行核实，验收凭证在项目概览登记。
     </Notice>:d.status==='failed'?<Notice tone="red">
       {d.error||'未能完成发送。'}请先人工核对收件情况，确认未发出后再编辑并保存草稿。
     </Notice>:d.status==='sending'?<Notice tone="blue">正在发送，稍后刷新查看发件结果。</Notice>:configChanged?

@@ -9,7 +9,7 @@ fs.mkdirSync(folder,{recursive:true})
  const response=await fetch(base+'/.intake-ownership',{redirect:'error'})
  assert(response.ok && await response.text()===proof,'Isolated demo required')
  const hc=await (await fetch(base+'/api/health')).json()
- assert.deepEqual([hc.demo,hc.app,hc.version],[true,'nexus','1.2.0'])
+ assert.deepEqual([hc.demo,hc.app,hc.version],[true,'nexus','1.3.1'])
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--disable-background-networking','--no-first-run']})
  let page
  try{
@@ -90,8 +90,36 @@ fs.mkdirSync(folder,{recursive:true})
     await btn('暂存',el('.it-bottom')).click()
     await btn('恢复待核对').click()
     await el('.it-append input').fill('北牧牧业，补第二批出库照片')
+    // A slow save must not trigger a list refresh with the pre-save revision.
+    let saving=false,readsWhileSaving=0
+    const delay=async route=>{
+      saving=true
+      try{
+        await new Promise(r=>setTimeout(r,190))
+        const response=await route.fetch()
+        await route.fulfill({response})
+      }finally{saving=false}
+    }
+    const track=req=>{if(saving&&req.url().startsWith(base+'/api/intake?'))readsWhileSaving++}
+    await page.route('**/api/intake/*/review',delay)
+    page.on('request',track)
     await btn('补充').click()
     await tx('北牧牧业，补第二批出库照片').waitFor()
+    await page.unroute('**/api/intake/*/review',delay)
+    page.off('request',track)
+    assert.equal(readsWhileSaving,0)
+    assert.equal(await page.locator('.it-warning').count(),0)
+    // A real subsequent change in a second client must still disable confirmation.
+    const pending=await (await ctx.request.get(base+'/api/intake?status=pending&offset=0')).json()
+    const original=await (await ctx.request.get(base+'/api/intake/'+pending.items[0].id)).json()
+    const remote=await ctx.request.post(base+'/api/intake/'+original.id+'/review',{
+      headers:{'X-Nexus':'1'},data:{action:'comment',caption:'另一会话补充的收件信息',revision:original.revision,evidence:original.evidence}})
+    assert.equal(remote.status(),200)
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+    await tx('这份材料已更新，请重新核对。').waitFor()
+    assert(await btn('确认归档').isDisabled())
+    await btn('刷新',el('.it-warning')).click()
+    await tx('另一会话补充的收件信息').waitFor()
     await btn('确认归档').click()
     await btn('核验归档文件').waitFor()
     await shot('archived')

@@ -50,12 +50,13 @@ def seed(db: DB, cfg: Settings) -> None:
         return key
 
     def line(pid: str, kind: str, amount: int, when: str, number: str, note: str,
-             vids: list[str] | None = None) -> None:
+             vids: list[str] | None = None) -> str:
         cid = get(db, "projects", pid)["customer_id"]
         eid = insert(db, "entries", dict(project_id=pid, customer_id=cid, kind=kind, amount=amount,
                      date=when[:10], number=number, note=note, version_ids=vids or []), when)
         label = {"invoice": "开票", "payment": "回款", "refund": "退款"}[kind]
         audit(db, "ops", "新增票款", "entries", eid, f"{label} {amount:.2f} 元 · {number}", when)
+        return eid
 
     customers = (
         # Short names are intentional. These customers and contacts are fictional.
@@ -252,3 +253,130 @@ def seed(db: DB, cfg: Settings) -> None:
             insert(db, "shares", dict(sender_id="ops", user_id="sales", version_id=detail["version_id"],
                    message="请与青禾核对计划日期及装运数量，确认后再安排发车。"), ts(-1, 40))
             audit(db, "ops", "内网发送", "versions", detail["version_id"], f"{title}装运计划 · V1 → 李娜", ts(-1, 40))
+
+    # One completed advisory job, alongside the five original active demonstration projects.
+    from . import radar, research
+    from .survey_reader import read_survey
+    cid,oid,pid,kid="c-chengchuan","o-chengchuan","p-chengchuan","k-chengchuan"
+    ops=get(db,"users","ops")
+    insert(db,"customers",dict(id=cid,name="澄川化工",kind="customer",owner_id="ops",industry="煤化工",
+           address="鄂尔多斯 · 示范园区",notes="虚构的技术咨询客户，用于演示跨月走访。"),dated("2026-04-02"))
+    insert(db,"opportunities",dict(id=oid,customer_id=cid,title="生产线能效诊断",stage="won",amount=65000,
+           notes="先定量梳理能耗，再评估技术对接条件。"),dated("2026-04-03"))
+    doc=file("能效诊断服务合同.txt","澄川化工 · 技术咨询服务\n合同编号 ZX-2026-004\n分两阶段调研，交付能耗诊断报告。",dated("2026-04-05"),oid=oid)
+    insert(db,"contracts",dict(id=kid,customer_id=cid,opportunity_id=oid,title="能效诊断服务",number="ZX-2026-004",
+           amount=65000,version_id=doc["version_id"],status="signed",reviewer_id="boss",
+           reviewed_at=dated("2026-04-07"),signed_date="2026-04-08"),dated("2026-04-06"))
+    insert(db,"projects",dict(id=pid,customer_id=cid,opportunity_id=oid,title="澄川化工能效诊断",contract_id=kid,
+           status="completed",due_date="2026-11-30",notes="四月现场走访，十一月补齐设备台账。诊断报告已按约交付。"),dated("2026-04-08"))
+    update(db,"contracts",kid,dict(project_id=pid),dated("2026-04-08"))
+    audit(db,"ops","签约建项","projects",pid,"澄川化工能效诊断 · ZX-2026-004",dated("2026-04-08"))
+    research.classify(db,ops,"projects",pid,dict(line="技术咨询",material="",occurred_on=""),when=dated("2026-04-08"))
+
+    def visit(client,body,when,project=""):
+        name=get(db,"customers",client)["name"]+" · 走访调研表.txt"
+        sha=save_bytes(cfg,(body.strip()+"\n\n虚构企业 · 内部演示专用\n").encode())
+        path=object_path(cfg,sha)
+        reading=read_survey(path,name,False)
+        out=attach(db,cfg,ops,file_target(db,ops,customer_id=client,project_id=project),name,sha,path.stat().st_size,
+                   reading["info"],note="企业调研",when=when,seed=True)
+        values=dict(reading["fields"])
+        day=values.pop("visited_on")
+        research.record_survey(db,ops,client,out,values,day,reading,when=when)
+        research.classify(db,ops,"versions",out["version_id"],
+            dict(line="企业调研" if not project else "",material="过程资料",occurred_on=day),when=when)
+        return out["version_id"]
+
+    visit_id=visit(cid,"""企业名称：澄川化工
+调研日期：2026-04-10
+所属行业：煤化工
+企业地址：鄂尔多斯 · 示范园区
+联系人：林工
+职务：生产主管
+经营范围：甲醇生产与精馏
+年用电量：4.6 亿度
+实际需求：先核对用电基线，评估余热回收和节能改造空间
+企业标签：甲醇、节能、余热回收""",dated("2026-04-10"),pid)
+    insert(db,"followups",dict(customer_id=cid,opportunity_id=oid,user_id="ops",body="现场核对甲醇生产线用电，待设备检修后补录运行数据。",
+           version_ids=[visit_id]),dated("2026-04-12"))
+    draft=file("能效诊断方案.txt","澄川化工能效诊断方案\n一期重点核实生产线额定能耗。",dated("2026-05-11"),pid=pid,actor="ops")
+    file("能效诊断方案.txt","澄川化工能效诊断方案\n一期核实生产线的实际能耗，二期补充停机记录。",dated("2026-07-14"),
+         pid=pid,actor="boss",did=draft["id"],note="补充检修期间的计量口径")
+    extra=file("设备运行台账 · 十一月补件.txt","编号 ZX-2026-004\n补录循环水系统与生产线运行时数，供诊断报告复核。",dated("2026-11-03"),pid=pid)
+    insert(db,"followups",dict(customer_id=cid,opportunity_id=oid,user_id="ops",body="已将十一月补件归入四月的技术咨询项目。",
+           version_ids=[extra["version_id"]]),dated("2026-11-04"))
+    result=file("能效诊断报告 · 交付稿.txt","澄川化工能效诊断\n优先复核余热利用与循环水能耗，按月追踪变化。",dated("2026-11-18"),pid=pid)
+    delivered(pid,"能效诊断报告 · 第一阶段",[result["version_id"]],"plant@example.test",dated("2026-11-20"),"模拟交付诊断报告。")
+    line(pid,"invoice",65000,dated("2026-11-21"),"ZX-FP-004","全额开票")
+    line(pid,"payment",65000,dated("2026-11-25"),"ZX-HK-004","按合同收讫")
+    insert(db,"customers",dict(id="c-yuanbei",name="原北循环材料",industry="再生资源",kind="customer",
+           owner_id="ops",address="鄂尔多斯 · 虚构示范区"),dated("2026-06-07"))
+    visit("c-yuanbei","""企业名称：原北循环材料
+调研日期：2026-06-11
+经营范围：工业固废处置、粉煤灰资源化
+技术难题：分选工序能耗偏高
+实际需求：固废综合利用项目申报
+企业标签：固废、循环利用、粉煤灰""",dated("2026-06-11"))
+    visit("c-qinghe","""企业名称：青禾牧场
+调研日期：2026-09-03
+经营范围：奶牛养殖、牧草种植、良种扩繁
+实际需求：寻找牧草良种扩繁合作订单
+融资需求：季节性流动资金周转
+企业标签：牧草、良种扩繁""",dated("2026-09-03"))
+    examples=[
+        ("research","KJ-014","循环水换热器超声波在线除垢技术","面向换热器频繁结垢场景。在安排试点前需核实设备材质、管径与清洗周期。",["换热器","超声波","在线除垢"],0),
+        ("tender","ZB-072","牧草良种扩繁与种源示范服务采购","公开征集具备牧草种植和良种扩繁经验的服务单位，需核实场地、种源和履约资质。",["牧草","良种扩繁"],10),
+        ("policy","ZC-025","工业固废资源化示范项目征集","关注粉煤灰等固体废物的循环利用，需核实项目所在地区、环保手续与投入比例。",["固废","资源化","粉煤灰"],18),
+        ("research","KJ-012","低温余热回收与节能改造工艺","面向甲醇精馏等连续生产工艺的热能回收。对接前需核实温度和流量。",["余热回收","节能","甲醇"],0),
+        ("finance","JR-003","季节性流动资金需求征询","仅用于登记意向和安排回访，实际条件由相关机构另行核实。",["流动资金"],28),
+    ]
+    for i,(kind,code,title,body,keys,days) in enumerate(examples):
+        radar.put(db,ops,radar.validate(dict(kind=kind,source="模拟资料库",external_id=code,title=title,
+            description=body+" 本条为虚构样例。",keywords=keys,region="鄂尔多斯",published_on=date(-i-1),
+            deadline=date(days) if days else "",visibility="team")),when=ts(-i-1,25))
+
+    # Opt in at first creation only. Never inject a demonstration transaction into an existing workspace.
+    if os.getenv("NEXUS_DEMO_WORKFLOW") == "1" and cfg.demo:
+        cid, oid, pid = "c-energy", "o-energy", "p-energy"
+        title = "星河牧场节能诊断"
+        insert(db, "customers", dict(id=cid, name="星河牧场", owner_id="sales", kind="customer",
+               industry="奶牛养殖", address="达拉特旗 · 虚构示范区", notes="演示客户，业务与金额均属虚构。"), ts(-22))
+        insert(db, "opportunities", dict(id=oid, customer_id=cid, title=title, amount=100000,
+               stage="won", notes="核对冷库和挤奶设备的用电数据。"), ts(-19))
+        insert(db, "lead_paths", dict(id=oid, customer_id=cid, origin="manual", created_at=ts(-19),
+               qualified_at=ts(-16), qualified_by="sales"))
+        audit(db, "sales", "线索转为商机", "opportunities", oid, "确认诊断范围和预算", ts(-16))
+        insert(db, "followups", dict(customer_id=cid, opportunity_id=oid, user_id="sales",
+               body="张工确认报价，要求每台设备列出编号、功率、运行时长。"), ts(-14))
+        vid = file("星河牧场节能诊断合同.txt", "双方约定含税总价 100,000 元。首款 30,000 元，"
+                   f"于 {date(-2)} 前结清。尾款 70,000 元，约定 {date(20)} 到账。", ts(-13), oid=oid)["version_id"]
+        kid = insert(db, "contracts", dict(id="k-energy", customer_id=cid, opportunity_id=oid, title=title,
+                     number="DEMO-XH-01", amount=100000, version_id=vid, status="signed", reviewer_id="boss",
+                     review_comment="按两期收款，验收需附设备明细。", reviewed_at=ts(-12),
+                     signed_date=date(-10)), ts(-13, 5))
+        audit(db, "boss", "批准合同", "contracts", kid, "DEMO-XH-01", ts(-12))
+        insert(db, "projects", dict(id=pid, customer_id=cid, opportunity_id=oid, contract_id=kid,
+               title=title, status="active", due_date=date(5), notes="已交付首版。待补齐设备明细并复验。"), ts(-10))
+        update(db, "contracts", kid, {"project_id": pid}, ts(-10))
+        audit(db, "ops", "签约建项", "projects", pid, title, ts(-10))
+        for key, label, amount, due in (("first", "首付款", 30000, -2), ("last", "尾款", 70000, 20)):
+            plan_id = insert(db, "payment_plans", dict(id="term-energy-" + key, title=label, amount=amount,
+                             project_id=pid, customer_id=cid, created_by="ops", owner_id="sales",
+                             due_date=date(due)), ts(-10, 10))
+            audit(db, "ops", "登记回款计划", "payment_plans", plan_id, f"{label} · {amount} 元 · {date(due)}", ts(-10, 10))
+        eid = line(pid, "payment", 20000, ts(-4), "DEMO-HK-XH-01", "首付款部分到账")
+        insert(db, "entry_allocations", dict(id=eid, plan_id="term-energy-first"))
+        audit(db, "ops", "变更流水分期", "entries", eid, "指定首付款", ts(-4))
+        report = file("节能诊断报告.txt", "已确认冷库存在同时启停现象，建议错峰运行。设备明细待补。", ts(-3), pid=pid)
+        delivered(pid, "星河牧场 · 节能诊断报告", [report["version_id"]], "energy@example.test",
+                  ts(-3, 5), "张工，您好。请查收本次诊断报告。")
+        note = "缺少设备台账，请补充编号、功率和运行时长"
+        reply = file("张工的验收反馈.txt", note, ts(-1), pid=pid)
+        task = insert(db, "work_tasks", dict(customer_id=cid, project_id=pid, kind="supplement",
+                      title="验收补件 · " + note, created_by="ops", owner_id="sales", due_date=date(1)), ts(-1, 10))
+        audit(db, "ops", "安排任务", "work_tasks", task, note + " · 李娜", ts(-1, 10))
+        insert(db, "acceptance_events", dict(project_id=pid, customer_id=cid, outcome="returned",
+               user_id="ops", contact="张工", note=note, date=date(-1), task_id=task,
+               version_id=reply["version_id"], created_at=ts(-1, 10)))
+        update(db, "projects", pid, {}, ts(-1, 10))
+        audit(db, "ops", "验收退回补件", "projects", pid, note + " · " + task, ts(-1, 10))

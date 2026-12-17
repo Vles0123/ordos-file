@@ -22,7 +22,7 @@ func showWindow(ctx context.Context, app *localApp, smoke bool) error {
 	if hasTray() {
 		return browserTray(ctx, app)
 	}
-	fmt.Println("脉络桌面助手 1.2 正在运行。按 Ctrl+C 或页面的“退出助手”结束。")
+	fmt.Println("脉络桌面助手 1.3 正在运行。按 Ctrl+C 或页面的“退出助手”结束。")
 	ticker := time.NewTicker(15 * time.Second)
 	defer ticker.Stop()
 	for {

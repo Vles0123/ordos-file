@@ -166,7 +166,8 @@ def file_target(db: DB, user: User, *, customer_id: str = "", project_id: str = 
 
 
 def attach(db: DB, cfg: Settings, user: User, target: Row, name: str, sha: str,
-           size: int, info: Row, *, note: str = "", when: str = "", seed: bool = False) -> Row:
+           size: int, info: Row, *, note: str = "", when: str = "", seed: bool = False,
+           queue_analysis: bool = True) -> Row:
     """Create a logical document once, with a sequence of immutable content references."""
     did = target["document_id"]
     number = 1
@@ -189,7 +190,7 @@ def attach(db: DB, cfg: Settings, user: User, target: Row, name: str, sha: str,
         document_id=did, user_id=user["id"], name=name, version=number, note=note, size=size,
         sha256=sha, mime=mime_type(name),
     ), timestamp)
-    queued = bool(cfg.ai_enabled and not seed and db.execute(
+    queued = bool(cfg.ai_enabled and queue_analysis and not seed and db.execute(
         "SELECT count(*) FROM annotations WHERE pending=1"
     ).fetchone()[0] < QUEUE_LIMIT)
     insert(db, "annotations", dict(version_id=vid, **info, pending=queued))
@@ -203,7 +204,10 @@ def attach(db: DB, cfg: Settings, user: User, target: Row, name: str, sha: str,
 @router.post("/files")
 def upload(request: Request, file: Annotated[UploadFile, File()], customer_id: str = Form(""),
            project_id: str = Form(""), opportunity_id: str = Form(""), document_id: str = Form(""),
-           sync_key: str = Form(""), note: str = Form("")):
+           sync_key: str = Form(""), note: str = Form(""), line: str = Form(""),
+           material: str = Form(""), occurred_on: str = Form("")):
+    from .research import labels, classify
+    marking = labels(dict(line=line,material=material,occurred_on=occurred_on))
     cfg = request.app.state.cfg
     name = safe_name(file.filename)
     note = text({"note": note}, "note")
@@ -217,7 +221,11 @@ def upload(request: Request, file: Annotated[UploadFile, File()], customer_id: s
         with workspace(request, write=True) as (db, user):
             target = file_target(db, user, **opts)
             publish(cfg, tmp, sha)
-            return attach(db, cfg, user, target, name, sha, size, info, note=note)
+            out = attach(db, cfg, user, target, name, sha, size, info, note=note)
+            if any(marking.values()) and not db.execute(
+                    "SELECT 1 FROM classifications WHERE version_id=?", (out["version_id"],)).fetchone():
+                classify(db,user,"versions",out["version_id"],marking)
+            return out
 
 
 def serve(request: Request, key: str, preview: bool):

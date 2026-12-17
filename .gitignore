@@ -35,3 +35,11 @@ connectors/feishu/policy.json
 packaging/cloud/CloudModules/
 packaging/cloud/NexusGateway
 tests/desk/screenshots/
+
+tests/research/screenshots/
+tests/management/screenshots/
+
+# In-progress local browser fixtures must never be bundled, including their static copies.
+tests/desk/.desk-*/
+tests/intake/.intake-*/
+tests/research/.research-*/

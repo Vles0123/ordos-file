@@ -22,7 +22,7 @@
 
 ## 部署和权限
 
-使用运行在同一台可信主机上的两个进程，分别是 Python 版脉络服务和飞书连接器。macOS 1.2 版双击应用清除飞书配置，仅供本机演示。网页内的飞书私聊演示、项目群演示不会连接真实租户。
+使用运行在同一台可信主机上的两个进程，分别是 Python 版脉络服务和飞书连接器。macOS 1.3 版双击应用清除飞书配置，仅供本机演示。网页内的飞书私聊演示、项目群演示不会连接真实租户。
 
 在有 `connectors/` 目录的源码根目录运行。以下示例使用 macOS 或 Linux 和 Python 3.12。Windows 可用 `py -3.12 -m venv .venv-feishu`，再用 `.\.venv-feishu\Scripts\python.exe` 代替 `python`。
 
@@ -74,7 +74,7 @@ python -m connectors.feishu --help
   "direct_users": ["ou_mock_ops"],
   "direct_replies": false,
   "groups": {},
-  "loopback_port": 18736
+  "loopback_port": 18738
 }
 ```
 
@@ -101,7 +101,7 @@ python -m connectors.feishu --help
 python -m connectors.feishu --check --policy ./feishu-policy.json
 ```
 
-真实部署时先按[服务运行说明](../../server/OPERATIONS.md)准备 Python 环境和工作区。让服务只监听 `127.0.0.1`，确认 `NEXUS_ALLOWED_HOSTS` 包含该地址。连接器默认使用 `18736`，如服务使用其他端口，请同步修改 `loopback_port`。勿将反向代理的桥接路径暴露给浏览器。两端分别加载好真实配置后，重启服务并从连接器环境启动收件。
+真实部署时先按[服务运行说明](../../server/OPERATIONS.md)准备 Python 环境和工作区。让服务只监听 `127.0.0.1`，确认 `NEXUS_ALLOWED_HOSTS` 包含该地址。连接器默认使用 `18738`，如服务使用其他端口，请同步修改 `loopback_port`。勿将反向代理的桥接路径暴露给浏览器。两端分别加载好真实配置后，重启服务并从连接器环境启动收件。
 
 ```sh
 python -m connectors.feishu --run --policy /path/to/feishu-policy.json

@@ -659,7 +659,7 @@ def test_real_connector_bridge_and_receipts_using_simulated_feishu_only(client, 
         def __init__(self, host, port=None, *, timeout):
             self.host = host
             assert host in {"127.0.0.1", "open.feishu.cn", "accounts.feishu.cn"}
-            assert port == (18736 if host == "127.0.0.1" else None) and timeout > 0
+            assert port == (18738 if host == "127.0.0.1" else None) and timeout > 0
 
         def request(self, method, path, body, headers):
             if self.host == "127.0.0.1":

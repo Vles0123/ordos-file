@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState,Suspense,lazy,type FormEvent} from 'react'
-import {LayoutGrid, Files, Waypoints, Send, UsersRound, BriefcaseBusiness, FileSignature, FolderKanban,
+import {Radar, CalendarRange, LayoutGrid, Files, Waypoints, Send, UsersRound, BriefcaseBusiness, FileSignature, FolderKanban,
   WalletCards, MailCheck, Archive, ShieldCheck, Settings2, Search, ChevronDown, ChevronRight, Bell, Menu, X, LogOut,
   RefreshCw, CircleCheck, Info, CircleAlert, PanelLeftClose, PanelLeftOpen, MonitorPlay, Plus, KeyRound, Inbox, type LucideIcon} from 'lucide-react'
 import {Brand,Avatar,Badge,Button,Spinner,hasDialog,errMsg} from './ui'
@@ -11,19 +11,25 @@ import {Login} from './Login'
 import Home from './Home'
 import {FileDetail,CheckDialog,UploadDialog} from './FileDetail'
 import './shell.css'
+import './research/research.css'
 
+const BossHome=lazy(()=>import('./management/BossHome'))
 const Business=lazy(()=>import('./business'))
 const Library=lazy(()=>import('./Library'))
 const Records=lazy(()=>import('./Records'))
 const Admin=lazy(()=>import('./Admin'))
 const Relations=lazy(()=>import('./Relations'))
 const Intake=lazy(()=>import('./Intake'))
+const Survey=lazy(()=>import('./research/Survey'))
+const RadarPage=lazy(()=>import('./research/Radar'))
+const Timeline=lazy(()=>import('./research/Timeline'))
 const Reveal=lazy(()=>import('./Reveal'))
 
 type Item=[Page,LucideIcon]
-const main:Item[]=[['home',LayoutGrid],['files',Files],['graph',Waypoints],['shares',Send]]
+const main:Item[]=[['home',LayoutGrid],['files',Files],['timeline',CalendarRange],['graph',Waypoints],['shares',Send]]
 const business:Item[]=[['customers',UsersRound],['opportunities',BriefcaseBusiness],['contracts',FileSignature],
   ['projects',FolderKanban],['entries',WalletCards],['deliveries',MailCheck]]
+const businessNav:Item[]=[business[0],['radar',Radar],...business.slice(1)]
 const management:Item[]=[['archive',Archive],['audit',ShieldCheck]]
 type Route={page:Page;id:string;action:string}
 type View={id:string;mode?:Parameters<AppProps['openFile']>[1];compare?:string}
@@ -57,7 +63,7 @@ export default function App(){
         setState(data);setMessage('');setOffline(false)
       }
     }catch(e){
-      if(e instanceof ApiError&&e.status===401){if(requestId===seq.current)clear();return}
+      if(e instanceof ApiError&&e.status===401){if(requestId===seq.current){if(document.querySelector('.nx-shell'))clear();else setState(null)}return}
       if(requestId===seq.current&&alive.current){setOffline(true);setState(s=>s||null)}
       throw e
     }
@@ -160,9 +166,9 @@ function Workspace({state,refresh,offline,clear}:{state:State;refresh:Desk['refr
   const nav=(list:Item[],name?:string)=><div className="nx-nav-group" key={name||'main'}>
     {name&&<div className="nx-nav-title">{name}</div>}
     {list.map(([key,Icon])=>{
-      const n=key==='shares'?unread:key==='contracts'?pending:0
+      const n=key==='radar'?state.radar.pending:key==='shares'?unread:key==='contracts'?pending:0
       if(key==='audit'&&state.user.role!=='boss')return null
-      return <button key={key} aria-current={(key===page||page==='search'&&key==='files')?'page':undefined} aria-label={pageLabels[key]} title={pageLabels[key]} className="nx-nav-item" onClick={()=>go(key)}>
+      return <button key={key} aria-current={(key===page||page==='survey'&&key==='customers'||page==='search'&&key==='files')?'page':undefined} aria-label={pageLabels[key]} title={pageLabels[key]} className="nx-nav-item" onClick={()=>go(key)}>
         <Icon size={18.5}/><span>{pageLabels[key]}</span>{n>0&&<em>{n>99?'99+':n}</em>}</button>
     })}</div>
   const submit=(e:FormEvent)=>{e.preventDefault();find(search);input.current?.blur()}
@@ -172,7 +178,7 @@ function Workspace({state,refresh,offline,clear}:{state:State;refresh:Desk['refr
     {mobile&&<button className="nx-mobile-veil" aria-label="关闭导航" onClick={()=>setMobile(false)}/>}
     <aside className="nx-side">
       <div className="nx-side-brand"><button onClick={()=>go('home')} aria-label="返回工作台"><Brand/></button><Button className="nx-mobile-only" variant="ghost" icon={X} onClick={()=>setMobile(false)} aria-label="收起导航"/></div>
-      <nav aria-label="主导航">{nav(main)}{nav(business,'业务管理')}{nav(management,'记录与安全')}</nav>
+      <nav aria-label="主导航">{nav(main)}{nav(businessNav,'业务管理')}{nav(management,'记录与安全')}</nav>
       <div className="nx-side-foot">
         <button onClick={()=>go('settings')} className="nx-nav-item" title="设置与备份" aria-label="设置与备份" aria-current={page==='settings'?'page':undefined}><Settings2 size={18.5}/><span>{pageLabels.settings}</span></button>
         {state.config.demo&&<button className="nx-lab-btn" title="工作卡片演示" onClick={p.reveal}><MonitorPlay size={17}/><span>工作卡片演示</span><ChevronRight size={14}/></button>}
@@ -182,7 +188,7 @@ function Workspace({state,refresh,offline,clear}:{state:State;refresh:Desk['refr
       <header className="nx-bar">
         <Button className="nx-mobile-only" icon={Menu} variant="ghost" aria-label="打开导航" onClick={()=>setMobile(true)}/>
         <Button className="nx-compact-toggle" variant="ghost" icon={compact?PanelLeftOpen:PanelLeftClose} aria-label="切换侧栏" title="切换侧栏" onClick={()=>setCompact(v=>!v)}/>
-        <div className="nx-crumb"><span>{isBusiness?'业务管理':page==='home'?'企业空间':['audit','archive','settings'].includes(page)?'记录与安全':'文件管理'}</span><ChevronRight size={14}/><b>{pageLabels[page]}</b></div>
+        <div className="nx-crumb"><span>{isBusiness||page==='survey'||page==='radar'?'业务管理':page==='home'?'企业空间':['audit','archive','settings'].includes(page)?'记录与安全':'文件管理'}</span><ChevronRight size={14}/><b>{pageLabels[page]}</b></div>
         <form onSubmit={submit} className="nx-global-search">
           <Search size={17}/><input placeholder="搜文件、客户、项目或正文" ref={input} aria-label="全局搜索" value={search} onChange={e=>setSearch(e.target.value)} type="search" maxLength={120}/>
           {search?<button type="submit" aria-label="搜索"><ChevronRight size={16}/></button>:<kbd>⌘ K</kbd>}
@@ -191,7 +197,7 @@ function Workspace({state,refresh,offline,clear}:{state:State;refresh:Desk['refr
           <Inbox size={17.5}/><span>收件助手</span>{waiting>0&&<b className="nx-in-count">{waiting>99?"99+":waiting}</b>}
         </button>
         <div className="nx-bar-end">
-          {state.config.demo&&<span className="nx-demo-label" title="虚构业务样例，演示账号可快捷登录">演示环境</span>}
+          {state.config.demo&&<span className="nx-demo-label" title="虚构业务样例，演示账号可快捷登录">{state.config.nas_trial?'NAS 演练':'演示环境'}</span>}
           <Button disabled={rotating} icon={RefreshCw} loading={rotating} variant="ghost" aria-label="同步记录" title="同步记录" onClick={reload} className="nx-reload-btn"/>
           <button className="nx-notify" title="我的收件箱" aria-label="我的收件箱" onClick={()=>go('shares')}><Bell size={19}/>{unread>0&&<i/>}</button>
           <button className="nx-me" onClick={()=>setMenu(v=>!v)} aria-expanded={menu} aria-label="用户菜单">
@@ -208,11 +214,11 @@ function Workspace({state,refresh,offline,clear}:{state:State;refresh:Desk['refr
       <main className="nx-main">
         {offline&&<div className="nx-error nx-between">服务暂时离线，当前记录可能已过期。<Button size="sm" onClick={reload}>重试</Button></div>}
         <Suspense fallback={<div className="nx-loading"><Spinner/> 加载中</div>}>
-        {isBusiness?<Business {...p}/>:page==='home'?<Home {...p}/>:page==='graph'?<Relations {...p}/>:
+        {page==='survey'?<Survey key={id+action} {...p}/>:page==='radar'?<RadarPage key={id} {...p}/>:page==='timeline'?<Timeline key={id+action} {...p}/>:isBusiness?<Business {...p}/>:page==='home'?(state.user.role==='boss'?<BossHome {...p}/>:<Home {...p}/>):page==='graph'?<Relations {...p}/>:
           page==='files'||page==='search'?<Library {...p} key={page+id+query}/>:['archive','shares'].includes(page)?<Records {...p} key={page}/>:<Admin {...p} key={page}/>}
         </Suspense>
       </main>
-      {page==='home'&&<Button className="nx-mobile-plus" icon={Plus} variant="primary" size="lg" aria-label="上传文件" onClick={()=>p.add()}/>}
+      {page==='home'&&state.user.role!=='boss'&&<Button className="nx-mobile-plus" icon={Plus} variant="primary" size="lg" aria-label="上传文件" onClick={()=>p.add()}/>}
     </div>
     {inbox&&<Suspense fallback={<div className="nx-backdrop"><Spinner/></div>}><Intake p={p} initialId={inbox.id} close={()=>setInbox(undefined)} onCount={setWaiting}/></Suspense>}
     {view&&<FileDetail key={view.id+(view.mode||'')+(view.compare||'')} p={p} start={view} close={()=>setView(undefined)}/>}

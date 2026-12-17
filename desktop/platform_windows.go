@@ -30,7 +30,7 @@ var (
 
 func ws(s string) *uint16 { p, _ := syscall.UTF16PtrFromString(s); return p }
 func notice(s string) {
-	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(ws(s))), uintptr(unsafe.Pointer(ws("脉络桌面助手 1.2"))), 0x30)
+	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(ws(s))), uintptr(unsafe.Pointer(ws("脉络桌面助手 1.3"))), 0x30)
 }
 func openBrowser(url string) error {
 	runtime.LockOSThread()
@@ -151,7 +151,7 @@ func winProc(hwnd, code, w, l uintptr) uintptr {
 			status := a.trayStatus()
 			if status >= 0 && status != lastPhase {
 				lastPhase = status
-				setTip([]string{"脉络桌面助手 1.2", "脉络 1.2 · 已开启归集", "脉络 1.2 · 已暂停归集"}[status])
+				setTip([]string{"脉络桌面助手 1.3", "脉络 1.3 · 已开启归集", "脉络 1.3 · 已暂停归集"}[status])
 				notify.Call(1, uintptr(unsafe.Pointer(&tray)))
 			}
 			return 0
@@ -171,7 +171,7 @@ func popup(hwnd uintptr, a *localApp) {
 	}
 	defer user32.NewProc("DestroyMenu").Call(menu)
 	appendMenu := user32.NewProc("AppendMenuW")
-	appendMenu.Call(menu, 0, 1, uintptr(unsafe.Pointer(ws("打开脉络桌面助手 1.2"))))
+	appendMenu.Call(menu, 0, 1, uintptr(unsafe.Pointer(ws("打开脉络桌面助手 1.3"))))
 	s := a.trayStatus()
 	if s == 1 || s == 2 {
 		text := "暂停归集"
@@ -202,7 +202,7 @@ func browserTray(ctx context.Context, a *localApp) error {
 	runningWindows.Store(a)
 	defer runningWindows.Store(nil)
 	instance, _, _ := kernel32.NewProc("GetModuleHandleW").Call(0)
-	class := windowClass{Name: ws("NexusDesk12TrayV12"), Instance: instance, Callback: syscall.NewCallback(winProc)}
+	class := windowClass{Name: ws("NexusDesk13TrayV13"), Instance: instance, Callback: syscall.NewCallback(winProc)}
 	class.Size = uint32(unsafe.Sizeof(class))
 	atom, _, _ := user32.NewProc("RegisterClassExW").Call(uintptr(unsafe.Pointer(&class)))
 	if atom == 0 {
@@ -210,7 +210,7 @@ func browserTray(ctx context.Context, a *localApp) error {
 		return failure
 	}
 	defer user32.NewProc("UnregisterClassW").Call(atom, instance)
-	hwnd, _, _ := user32.NewProc("CreateWindowExW").Call(0, atom, uintptr(unsafe.Pointer(ws("脉络桌面助手 1.2"))), 0, 0, 0, 0, 0, 0, 0, instance, 0)
+	hwnd, _, _ := user32.NewProc("CreateWindowExW").Call(0, atom, uintptr(unsafe.Pointer(ws("脉络桌面助手 1.3"))), 0, 0, 0, 0, 0, 0, 0, instance, 0)
 	if hwnd == 0 {
 		notice(failure.Error())
 		return failure
@@ -222,7 +222,7 @@ func browserTray(ctx context.Context, a *localApp) error {
 	taskbarMessage, _, _ = user32.NewProc("RegisterWindowMessageW").Call(uintptr(unsafe.Pointer(ws("TaskbarCreated"))))
 	tray = trayData{Window: hwnd, ID: 1, Flags: 7, Callback: wmTray, Icon: icon}
 	tray.Size = uint32(unsafe.Sizeof(tray))
-	setTip("脉络桌面助手 1.2")
+	setTip("脉络桌面助手 1.3")
 	ok, _, _ := notify.Call(0, uintptr(unsafe.Pointer(&tray)))
 	if ok == 0 {
 		notice(failure.Error())

@@ -169,7 +169,7 @@ func TestDepthAndJournal(t *testing.T) {
 	}
 	dir := filepath.Join(base, "storage")
 	open := func(u, p, root string) Journal {
-		j, err := journalAt(dir, "http://localhost:18736", u, p, root)
+		j, err := journalAt(dir, "http://localhost:18738", u, p, root)
 		if err != nil {
 			t.Fatal(err)
 		}

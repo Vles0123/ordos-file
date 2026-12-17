@@ -3,5 +3,5 @@
   "direct_users": ["ou_REPLACE_USER_OPEN_ID"],
   "groups": {},
   "direct_replies": false,
-  "loopback_port": 18736
+  "loopback_port": 18738
 }

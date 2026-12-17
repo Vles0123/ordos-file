@@ -1,4 +1,8 @@
 import {useState} from 'react'
+import {Commitments} from './Commitments'
+import {ProfilePanel} from '../research/VisitPanel'
+import {tagsOf} from '../research/fields'
+import {ScanText,CalendarRange} from 'lucide-react'
 import {ChevronRight, CirclePlus, Mail, Pencil, Phone, Plus, ShieldCheck, UserPlus} from 'lucide-react'
 import type {Contact, Customer} from '../types'
 import {Avatar, Badge, Button, PageTitle, money} from '../ui'
@@ -25,14 +29,14 @@ export function Customers({p}:{p:Biz}) {
   const name=kind==='customer'?'客户':'竞争对手'
   const customers=all.filter(c=>c.kind===kind&&(!owner||owner===c.owner_id))
     .filter(c=>matches(query,c.name,c.industry,c.address,c.phone,c.notes,c.preference,c.recent_deal,ix.userName(c.owner_id),
-      ...ix.contacts(c.id).filter(active).flatMap(u=>[u.name,u.phone,u.email,u.position])))
+      ...Object.values(p.state.profiles[c.id]?.values||{}),...ix.contacts(c.id).filter(active).flatMap(u=>[u.name,u.phone,u.email,u.position])))
     .sort(byLatest)
   const owners=p.state.users.filter(u=>p.state.customers.some(c=>c.owner_id===u.id))
   const contact=(c:Customer)=>ix.contacts(c.id).find(active)
   const followup=(c:Customer)=>ix.followups(c.id).filter(active).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0]
   return <>
     <PageTitle title="客户档案" subtitle={ix.manage?'集中查看客户、联系人与竞争对手的业务往来。':'查看本人负责及已获授权的客户和竞争对手。'}
-      actions={<Button icon={Plus} variant="primary" onClick={()=>p.edit({type:'customer',kind})}>新建{name}</Button>}/>
+      actions={<>{kind==='customer'&&<Button icon={ScanText} onClick={()=>p.go('survey')}>导入调研表</Button>}<Button icon={Plus} variant="primary" onClick={()=>p.edit({type:'customer',kind})}>新建{name}</Button></>}/>
     <section className="panel biz-list">
       <div className="biz-toolbar">
         <Segments label="档案类型" value={kind} onChange={setKind} options={[
@@ -40,7 +44,7 @@ export function Customers({p}:{p:Biz}) {
           {value:'competitor',label:'竞争对手',count:all.filter(c=>c.kind==='competitor').length},
         ]}/>
         <div className="biz-filters">
-          <Find value={query} setValue={setQuery} label="搜索单位、联系人或电话"/>
+          <Find value={query} setValue={setQuery} label="搜索客户、标签、需求或电话"/>
           {owners.length>1&&<select className="control biz-filter" value={owner} aria-label="负责人" onChange={e=>setOwner(e.target.value)}>
             <option value="">全部负责人</option>
             {owners.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}
@@ -52,7 +56,7 @@ export function Customers({p}:{p:Biz}) {
         key={[kind,owner,query,archived].join('-')}
         empty={query||owner?'没有匹配的记录，请调整搜索条件。':archived?'暂无已归档的'+name:'暂无'+name+'，可先新建一条档案。'}
         cols={[
-          {title:name+'名称',width:'29%',sort:c=>c.name,cell:c=><Cell title={c.name} subtitle={c.industry||c.address||'未填写行业'} icon={<Avatar name={c.name} size={36}/>}/>},
+          {title:name+'名称',width:'29%',sort:c=>c.name,cell:c=><Cell title={c.name} subtitle={tagsOf(p.state.profiles[c.id]?.values.tags||'').slice(0,3).join(' · ')||c.industry||c.address||'未填写行业'} icon={<Avatar name={c.name} size={36}/>}/>},
           {title:'联系人',sort:c=>contact(c)?.name||'',cell:c=>{
             const person=contact(c)
             return person?<Cell title={person.name} subtitle={person.phone||person.email||person.position}/>:c.phone||'—'
@@ -72,9 +76,9 @@ export function Customers({p}:{p:Biz}) {
   </>
 }
 
-type CustomerTab='profile'|'contacts'|'projects'|'files'
+type CustomerTab='visits'|'profile'|'contacts'|'projects'|'files'
 function CustomerDetail({p,c}:{p:Biz;c:Customer}) {
-  const [tab,setTab]=useState<CustomerTab>('profile')
+  const [tab,setTab]=useState<CustomerTab>(p.action==='visits'&&c.kind==='customer'?'visits':'profile')
   const {ix}=p
   const competitor=c.kind==='competitor'
   const docs=ix.documents(c.id).filter(active).sort(byLatest)
@@ -86,6 +90,7 @@ function CustomerDetail({p,c}:{p:Biz;c:Customer}) {
     .sort((a,b)=>b.signed_date.localeCompare(a.signed_date))[0]
   const extra=c.grant_ids.map(ix.userName)
   const tabs:Array<[CustomerTab,string,number?]>=[['profile',competitor?'档案与动态':'档案与跟进'],['contacts','联系人',contacts.length]]
+  if(!competitor)tabs.splice(1,0,['visits','企业调研',p.state.profiles[c.id]?.count||0])
   if(!competitor)tabs.push(['projects','商机与项目',opportunities.length+projects.length])
   tabs.push(['files','关联文件',docs.length])
   return <>
@@ -95,6 +100,7 @@ function CustomerDetail({p,c}:{p:Biz;c:Customer}) {
       actions={<>
         <ArchiveButton p={p} entity="customers" item={c} title={c.name} small/>
         {!c.archived&&<>
+          {!competitor&&<Button icon={ScanText} onClick={()=>p.go('survey',c.id)}>导入调研表</Button>}
           {ix.isBoss&&<Button icon={ShieldCheck} onClick={()=>p.edit({type:'access',customer:c})}>授权</Button>}
           <Button icon={Pencil} onClick={()=>p.edit({type:'customer',customer:c})}>编辑</Button>
           {!competitor?
@@ -104,9 +110,11 @@ function CustomerDetail({p,c}:{p:Biz;c:Customer}) {
       </>}/>
     <ArchivedNote item={c}/>
     <Tabs value={tab} set={setTab} items={tabs}/>
+    {tab==='visits'&&<ProfilePanel p={p} c={c}/>}
     {tab==='profile'&&<div className="biz-split">
       <div className="biz-stack">
-        <Section title="档案信息">
+        {!competitor&&p.state.profiles[c.id]&&<ProfilePanel p={p} c={c} compact more={()=>setTab('visits')}/>}
+        <Section title="档案信息" extra={<button className="nx-link" onClick={()=>p.go('timeline',c.id,'customer')}><CalendarRange size={14}/> 业务历程</button>}>
           <Info items={[
             ['负责人',owner?owner.name+' · '+roleLabels[owner.role]:'—'],
             ...(ix.isBoss?[['额外授权',extra.join('、')||'无'] as [string,string]]:[]),
@@ -124,7 +132,10 @@ function CustomerDetail({p,c}:{p:Biz;c:Customer}) {
           ):!c.archived?<Button icon={UserPlus} size="sm" variant="soft" onClick={()=>p.edit({type:'contact',customerId:c.id})}>新增联系人</Button>:<NoData>暂无联系人</NoData>}
         </Section>
       </div>
-      <Timeline p={p} customerId={c.id} canEdit={!c.archived}/>
+      <div className="biz-stack">
+        {!competitor&&<Commitments p={p} cid={c.id} editable={!c.archived}/>}
+        <Timeline p={p} customerId={c.id} canEdit={!c.archived}/>
+      </div>
     </div>}
     {tab==='contacts'&&<ContactList p={p} c={c}/>}
     {tab==='projects'&&<div className="biz-split even">

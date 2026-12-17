@@ -100,8 +100,11 @@ export default function Intake({p,initialId,close,onCount}:Viewer){
     return ()=>{live.current=false;serial.current++;listSerial.current++}
   },[initialId,select])
   useEffect(()=>{
+    // A list request started mid-write can arrive after its newer review response.
+    // Wait for the mutation and compare only against the subsequent fresh list.
+    if(waiting)return
     void load(tab,offset,true)
-    const poll=()=>{if(document.visibilityState==='visible'&&!waiting)void load(tab,offset)}
+    const poll=()=>{if(document.visibilityState==='visible')void load(tab,offset)}
     const t=setInterval(poll,8500)
     document.addEventListener('visibilitychange',poll)
     return ()=>{clearInterval(t);document.removeEventListener('visibilitychange',poll);listSerial.current++}
@@ -131,7 +134,7 @@ export default function Intake({p,initialId,close,onCount}:Viewer){
   }
   const send:Send=async(file,caption,source,project,message)=>{
     if(waiting)return
-    setBusy(source);setError('');setSuccess('');serial.current++
+    listSerial.current++;setBusy(source);setError('');setSuccess('');serial.current++
     const form=new FormData()
     form.set('file',file,file.name);form.set('caption',caption);form.set('source',source);form.set('message',message)
     if(project)form.set('group_project',project)
@@ -145,7 +148,7 @@ export default function Intake({p,initialId,close,onCount}:Viewer){
   }
   const review=async(action:Action,values:Record<string,string>={})=>{
     if(!record||waiting||stale)return
-    setBusy(action);setError('');setSuccess('');serial.current++
+    listSerial.current++;setBusy(action);setError('');setSuccess('');serial.current++
     let done=false
     try{
       const result=await request<{item?:Item;reused?:boolean}>(pathFor(record.id)+'/review',

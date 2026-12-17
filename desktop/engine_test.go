@@ -91,7 +91,7 @@ func (m *mockRemote) update(b []byte) {
 func engineFixture(t *testing.T, b []byte) (*Engine, *mockRemote, string) {
 	t.Helper()
 	base, f := folderFixture(t, 5<<20)
-	j, err := journalAt(filepath.Join(base, "storage"), "http://localhost:18736", "u", "p", f.Path)
+	j, err := journalAt(filepath.Join(base, "storage"), "http://localhost:18738", "u", "p", f.Path)
 	if err != nil {
 		t.Fatal(err)
 	}

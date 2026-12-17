@@ -18,7 +18,7 @@ const v2={id:'v2',version:2,document_id:'doc',name:'清单.pdf',note:'',summary:
 const v3={...v2,id:'v3',version:3}
 const invoice={id:'inv',project_id:'b',kind:'invoice',number:'FP-0128',customer_id:client,archived:false}
 function check(name,fn){fn();console.log('PASS',name)}
-function result({assigned='',note='',summary='',engine='text',name='清单.pdf',version=3,opp=[],closed=[],docs={},visible=true,opparch=false,wrong=false}={}){
+function result({assigned='',note='',summary='',engine='text',name='清单.pdf',version=3,opp=[],closed=[],docs={},reviews={},tasks={},visible=true,opparch=false,wrong=false}={}){
  const live={...v3,name,note,summary,engine}
  const projects=[a,b,foreign]
  const map={
@@ -29,6 +29,7 @@ function result({assigned='',note='',summary='',engine='text',name='清单.pdf',
      opportunity:id=>({id,title:'去冬报价',customer_id:client,archived:opparch}),
    },
    entries:id=>docs[id]||[],deliveries:()=>[],followups:()=>[],contracts:()=>[],
+   reviews:id=>reviews[id]||[],taskProofs:id=>tasks[id]||[],
  }
  const record={doc:{id:'doc',project_id:assigned,customer_id:client},versions:[live,v2],projectIds:assigned?[assigned]:[],opportunityIds:opp}
  const before=JSON.stringify([record,docs,projects])
@@ -37,6 +38,17 @@ function result({assigned='',note='',summary='',engine='text',name='清单.pdf',
  return rows
 }
 check('同客户及客户简称无法证明归属',()=>assert.deepEqual(result({note:'北牧牧业'}),[]))
+check('退回依据和补件逐版本展示，客户不匹配的凭证不纳入',()=>{
+ const review={id:'back',customer_id:client,project_id:'a',outcome:'returned',date:'2026-12-01',contact:'李工'}
+ const proof={id:'evidence',customer_id:client,project_id:'a',kind:'supplement',title:'设备台账'}
+ const input={assigned:'a',reviews:{v2:[review,{...review,id:'bad',customer_id:'other'}]},tasks:{v3:[proof]}}
+ const latest=result(input)[0],old=result({...input,version:2})[0]
+ assert.equal(latest.facts.length,2)
+ assert.equal(latest.why,'V3 · 补件凭证')
+ assert.equal(old.why,'V2 · 退回凭证')
+ assert.equal(latest.other,'V2')
+ assert.equal(latest.facts.find(row=>row.ref==='back').version.id,'v2')
+})
 check('相似编号不命中，包括上级编号、后缀、前缀和拼接',()=>{
  for(const note of ['YC-2025-0189','A-YC-2025-018','YC-2025-018-2','1YC-2025-018','YC-2025-018_test'])assert.deepEqual(result({note}),[])
 })

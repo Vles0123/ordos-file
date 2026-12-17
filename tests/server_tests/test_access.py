@@ -14,7 +14,7 @@ from .conftest import archive, get_row, login, post, state, upload
 
 
 def test_login_policy_and_expiration(client):
-    assert client.get("/api/health").json() == {"ok": True, "demo": True, "version": "1.2.0", "app": "nexus"}
+    assert client.get("/api/health").json() == {"ok": True, "demo": True, "version": "1.3.1", "app": "nexus"}
     assert client.get("/api/state").status_code == 401
     auth = dict(username="boss", password="Boss@2026")
     assert client.post("/api/login", json=auth, headers={"X-Nexus": ""}).status_code == 403
@@ -98,7 +98,8 @@ def test_seed_acl_grants_search_share_and_revoke(client):
     login(client)
     full = state(client)
     assert len(full["customers"]) > 100
-    assert len(full["projects"]) == 5
+    assert len([p for p in full["projects"] if p["status"]=="active"]) == 5
+    assert len(full["projects"]) == 6 and any(p["id"]=="p-chengchuan" for p in full["projects"])
     assert [x["status"] for x in full["contracts"]].count("pending") >= 2
     assert len(full["shares"]) == 1 and full["shares"][0]["user_id"] == "boss"
     assert all("password_hash" not in str(u) for u in full["users"])

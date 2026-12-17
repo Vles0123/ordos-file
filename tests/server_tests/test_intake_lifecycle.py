@@ -344,8 +344,14 @@ def test_amount_mismatch_stale_entry_and_duplicate_number_forbid_binding(client)
     review(client, original, **{**old, "entry_updated_at": get_row(client, "entries", eid)["updated_at"]}, status=409)
     post(client, route, {"number": "FP-0128"})
     current = detail(client, original)
-    duplicate = post(client, "entries", dict(project_id="p-beimu", kind="invoice", number="FP-0128",
-                                             date="2025-12-29", amount="129600.00"))["id"]
+    invoice = dict(project_id="p-beimu", kind="invoice", number="FP-0128", date="2025-12-29", amount="129600.00")
+    post(client, "entries", invoice, 409)
+    # Keep testing ambiguous historical invoices. New writes cannot create this
+    # collision, so simulate an older store before reviewing the intake item.
+    duplicate = post(client, "entries", dict(invoice, number="FP-OTHER"))["id"]
+    with transaction(client.app.state.cfg.db) as db:
+        db.execute("UPDATE entries SET number='FP-0128' WHERE id=?", (duplicate,))
+    assert {duplicate, eid} <= set(state(client)["entry_conflicts"])
     ambiguous = detail(client, original)["proposal"]
     assert not ambiguous["entry"] and ambiguous["warnings"]
     review(client, current, **binding(current), status=409)

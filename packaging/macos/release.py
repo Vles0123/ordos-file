@@ -15,10 +15,10 @@ from zipfile import ZIP_DEFLATED, ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notices"))
 import inspect_release as common
 
-APP_NAME = "脉络 Nexus 1.2.app"
-ARCHIVE_NAME = "Nexus-1.2.0-macOS-arm64.zip"
-TITLE = "脉络 Nexus 1.2 · 文件关系"
-REQUIRED = {"server.intake", "server.intake_bridge", "server.intake_match", "server.intake_reader", "PIL.Image",
+APP_NAME = "脉络 Nexus 1.3.app"
+ARCHIVE_NAME = "Nexus-1.3.1-macOS-arm64.zip"
+TITLE = "脉络 Nexus 1.3 · 文件关系"
+REQUIRED = {"server.research", "server.radar", "server.survey_reader", "server.intake", "server.intake_bridge", "server.intake_match", "server.intake_reader", "PIL.Image",
             "PIL.PngImagePlugin", "PIL.JpegImagePlugin", "PIL.WebPImagePlugin"}
 EXCLUDED = {"server.intake_ocr", "rapidocr", "rapidocr_onnxruntime", "onnxruntime", "pypdfium2",
             "pypdfium2_raw", "numpy", "cv2", "torch", "pytest", "pip", "httpx", "httpx2", "tkinter"}
@@ -26,7 +26,7 @@ check = common.check
 
 
 def prepare(app: Path, notices: Path) -> None:
-    check(app.name == APP_NAME and app.parent.name.startswith("nexus-v12-sign."), "Bad B staging path")
+    check(app.name == APP_NAME and app.parent.name.startswith("nexus-v13-sign."), "Bad B staging path")
     contents = app / "Contents"
     service = contents / "Resources/Service/_internal"
     check(service.is_dir() and not (contents / "_CodeSignature").exists(), "Expected an unsigned staging copy")
@@ -51,7 +51,7 @@ def prepare(app: Path, notices: Path) -> None:
 
 def verify_copy(app: Path) -> None:
     """Run all Mach-O signature checks on a disposable ZIP copy."""
-    check(app.name == APP_NAME and app.parent.name.startswith("nexus-v12-verify-"), "Bad verification path")
+    check(app.name == APP_NAME and app.parent.name.startswith("nexus-v13-verify-"), "Bad verification path")
     contents = app / "Contents"
     launcher = contents / "MacOS/NexusLauncher"
     service = contents / "Resources/Service/NexusService"
@@ -77,13 +77,15 @@ def inspect(app: Path, *, signed: bool = True) -> None:
     resources = contents / "Resources"
     info = plistlib.loads((contents / "Info.plist").read_bytes())
     check((info["CFBundleIdentifier"], info["CFBundleDisplayName"], info["CFBundleShortVersionString"],
-           info["CFBundleVersion"]) == ("local.nexusfiles.intake.v12", "脉络 Nexus 1.2", "1.2.0", "120"),
+           info["CFBundleVersion"]) == ("local.nexusfiles.research.v13", "脉络 Nexus 1.3", "1.3.1", "131"),
           "Incorrect application identity")
     check((resources / info["CFBundleIconFile"]).stat().st_size > 16384, "Missing application icon")
     check("飞书" in (resources / "BRANDS.md").read_text("utf-8") and
           (resources / "web/feishu.png").stat().st_size > 1024, "Missing attribution or demo entry icon")
     check(f"<title>{TITLE}</title>" in (resources / "web/index.html").read_text("utf-8"),
           "Incorrect B browser title")
+    for name in ("first-visit.csv", "revisit.txt", "resources.json"):
+        check((resources / "web/research" / name).stat().st_size > 180, "Missing research sample: " + name)
     for name in ("invoice.pdf", "delivery.png"):
         check((resources / "web/intake" / name).stat().st_size > 1024, "Missing intake sample: " + name)
     check(not any(f.suffix.lower() in {".onnx", ".mlmodel", ".pt", ".pth", ".gguf", ".safetensors"}
@@ -99,7 +101,7 @@ def inspect(app: Path, *, signed: bool = True) -> None:
     for binary in (service, contents / "MacOS/NexusLauncher"):
         arch = subprocess.check_output(["/usr/bin/lipo", "-archs", str(binary)], text=True).strip()
         check(arch == "arm64", "Unexpected architecture for " + binary.name)
-    print("B 1.2.0 · 本地收件、Pillow、演示附件、品牌及 arm64 已确认，未含可选 OCR 模型和引擎")
+    print("B 1.3.1 · 本地收件、Pillow、演示附件、品牌及 arm64 已确认，未含可选 OCR 模型和引擎")
 
 
 def archive(app: Path, destination: Path) -> None:
@@ -122,7 +124,7 @@ def validate_zip(path: Path) -> None:
                   and ".." not in name.parts and not name.is_absolute()
                   and not stat.S_ISLNK(entry.external_attr >> 16), "Unexpected ZIP entry")
             seen.add(name)
-    with tempfile.TemporaryDirectory(prefix="nexus-v12-verify-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="nexus-v13-verify-") as tmp:
         subprocess.run(["/usr/bin/ditto", "-x", "-k", str(path), tmp], check=True)
         check([p.name for p in Path(tmp).iterdir()] == [APP_NAME], "Unexpected ZIP payload")
         app = Path(tmp) / APP_NAME

@@ -8,6 +8,7 @@ import {Badge, Button, Money, PageTitle, money} from '../ui'
 import {dateCN, matches, pct, when} from './common'
 import {DeliveryBadge, DeliveryButton, DeliveryList} from './Deliveries'
 import {EntryButtons, EntryList} from './Entries'
+import {AcceptancePanel,Commitments,Schedules} from './Commitments'
 import {entryLabels, projectLabels, projectTone} from './labels'
 import {active, byLatest, projectDocuments, total, type Biz} from './model'
 import {Cell, Find, Records, Segments} from './Records'
@@ -17,6 +18,8 @@ import {
 } from './Views'
 
 type View='all'|'outstanding'|'open'|Project['status']
+import {CalendarRange,Tags} from 'lucide-react'
+import {Classify} from '../research/Classify'
 type Tab='overview'|'entries'|'deliveries'|'files'
 const deliveries=(p:Biz,project:Project)=>p.ix.deliveries(project.id).filter(active)
 const hasPending=(p:Biz,project:Project)=>deliveries(p,project).some(d=>d.status!=='sent')
@@ -98,6 +101,7 @@ export function Projects({p}:{p:Biz}) {
 }
 
 function ProjectDetail({p,project}:{p:Biz;project:Project}) {
+  const [classify,setClassify]=useState(false)
   const [tab,setTab]=useState<Tab>(p.action==='entries'||p.action==='deliveries'||p.action==='files'?p.action:'overview')
   const {ix}=p
   const c=ix.contract(project.contract_id)
@@ -117,10 +121,13 @@ function ProjectDetail({p,project}:{p:Biz;project:Project}) {
       subtitle={<><LinkButton onClick={()=>p.go('customers',project.customer_id)}>{ix.customerName(project.customer_id)}</LinkButton> · {account} 负责 · {c?.number}</>}
       actions={<>
         {parentOpen&&ix.manage&&<ArchiveButton small p={p} item={project} title={project.title} entity="projects"/>}
+        <Button icon={CalendarRange} onClick={()=>p.go('timeline',project.id)}>项目历程</Button>
+        {canManage&&<Button icon={Tags} onClick={()=>setClassify(true)}>业务类型</Button>}
         {canManage&&<Button icon={Pencil} onClick={()=>p.edit({type:'project',project})}>编辑项目</Button>}
         {c&&<Button icon={FileCheck2} onClick={()=>p.go('contracts',c.id)}>查看合同</Button>}
-        {canManage&&tab!=='deliveries'&&<DeliveryButton p={p} projectId={project.id}/>}
+        {canManage&&project.status!=='completed'&&tab!=='deliveries'&&<DeliveryButton p={p} projectId={project.id}/>}
       </>}/>
+    {classify&&<Classify p={p} project={project} close={()=>setClassify(false)}/>}
     <ArchivedNote item={project} parentClosed={!parentOpen}/>
     <Stats items={[
       {label:'合同金额',value:money(bill.amount),info:(c?.signed_date||'—')+' 签约',icon:FileCheck2},
@@ -136,6 +143,8 @@ function ProjectDetail({p,project}:{p:Biz;project:Project}) {
     {tab==='overview'&&<>
       <div className="biz-split">
         <div className="biz-stack">
+          <Commitments p={p} cid={project.customer_id} pid={project.id} editable={open&&project.status!=='completed'}/>
+          <AcceptancePanel p={p} project={project} editable={open}/>
           <Section title="立项依据">
             <div className="biz-stack">
               <Info items={[
@@ -153,11 +162,12 @@ function ProjectDetail({p,project}:{p:Biz;project:Project}) {
               <Mail size={18}/><strong>{sent.length} / {batches.length}</strong><span>批已发</span>
               {batches.length>sent.length&&<Badge tone="amber">{batches.length-sent.length} 批待交付</Badge>}
             </div>
-            {!!batches.length&&<div className="biz-small">发送计为完成，客户签收需另行核实。{sent.some(d=>d.mode==='local')&&'包含本地模拟发件。'}</div>}
+            {!!batches.length&&<div className="biz-small">已发批次独立统计，项目验收以凭证为准。{sent.some(d=>d.mode==='local')&&'包含本地模拟发件。'}</div>}
           </Section>
           <HistoryRows p={p} entity="projects" id={project.id}/>
         </div>
         <div className="biz-stack">
+          <Schedules p={p} project={project} editable={open}/>
           <Section title="分期票款" extra={<EntryButtons p={p} projectId={project.id}/>}>
             <div className="biz-bill-line">
               <span>累计回款 <b>{money(bill.paid)}</b></span><span>累计退款 <b>{money(bill.refund)}</b></span>
@@ -184,7 +194,7 @@ function ProjectDetail({p,project}:{p:Biz;project:Project}) {
         </div>
       </div>
     </>}
-    {tab==='entries'&&<EntryList p={p} project={project}/>}
+    {tab==='entries'&&<><Schedules p={p} project={project} editable={open}/><EntryList p={p} project={project}/></>}
     {tab==='deliveries'&&<DeliveryList p={p} project={project}/>}
     {tab==='files'&&<FileRows p={p} docs={docs} canEdit={open} target={{customer_id:project.customer_id,project_id:project.id}}/>}
   </>

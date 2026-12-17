@@ -7,10 +7,11 @@ import type {Desk} from './App'
 import {Avatar,Badge,Button,Empty,Field,Modal,PageTitle,Spinner,errMsg,fullTime,sizeText} from './ui'
 import {Copy,Picker,RowHead} from './FileBits'
 import {roleLabels} from './business/labels'
+import NasArchive from './management/NasArchive'
 import AuditPage from './Audit'
 import './records.css'
 import './admin.css'
-type Backup={id:string;name:string;size:number;created_at:string;head:string;verified?:boolean}
+type Backup={id:string;name:string;size:number;created_at:string;head:string;verified?:boolean;sha256?:string}
 type Check={ok:boolean;objects:number;bytes:number;count:number;head:string;created_at:string}
 type Tool={mode:'create'|'import'|'check'|'restore';record?:Backup}
 function BackupForm({p,tool,close,refresh}:{p:Desk;tool:Tool;close:()=>void;refresh:()=>Promise<void>}){
@@ -88,6 +89,7 @@ function BackupPanel({p}:{p:Desk}){
       <Button size="sm" icon={FileLock2} variant="primary" onClick={()=>setTool({mode:'create'})}>创建加密备份</Button></div>
     </RowHead>
     <div className="nx-backup-notice"><div className="nx-note"><Info size={16}/>备份默认留在本服务。请把加密包另存到获准使用的异地设备，并单独保管口令。当前没有自动上传云盘。</div></div>
+    <NasArchive trial={p.state.config.nas_trial===true} supported={p.state.config.nas_api===true} items={items}/>
     {error?<div className="nx-error nx-between">{error}<Button size="sm" onClick={refresh}>重试</Button></div>:!items?<div className="nx-loading"><Spinner/></div>:!items.length?
       <Empty icon={HardDrive} title="尚无备份" description="创建第一个加密快照后，可以先做隔离恢复校验。"/>:
       items.map(rec=><div className="nx-backup-row" key={rec.id}>
@@ -162,7 +164,7 @@ function Settings(p:Desk){
           <p>本机地址只能在本机使用。跨设备请由管理员配置企业内网 HTTPS 地址。</p>
         </section>
       </div>
-      <div className="nx-small">脉络 Nexus · 1.0　记录时间按北京时间显示。</div>
+      <div className="nx-small">脉络 Nexus · 1.3　记录时间按北京时间显示。</div>
     </div>
     {show&&<Password p={p} close={()=>setShow(false)}/>}
   </>

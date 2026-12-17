@@ -434,12 +434,12 @@ func (a *localApp) trayToggle() {
 }
 
 func configurationDir() (string, error) {
-	if override := os.Getenv("NEXUS_DESK_12_HOME"); override != "" && filepath.IsAbs(override) {
+	if override := os.Getenv("NEXUS_DESK_13_HOME"); override != "" && filepath.IsAbs(override) {
 		return override, nil
 	}
 	d, err := os.UserConfigDir()
 	if err != nil {
 		return "", fmt.Errorf("无法打开本机设置目录: %w", err)
 	}
-	return filepath.Join(d, "NexusDesk12"), nil
+	return filepath.Join(d, "NexusDesk13"), nil
 }

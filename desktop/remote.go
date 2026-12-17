@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-const defaultEndpoint = "http://127.0.0.1:18736"
+const defaultEndpoint = "http://127.0.0.1:18738"
 
 type User struct {
 	ID   string `json:"id"`
@@ -90,7 +90,7 @@ type Client struct {
 func parseEndpoint(raw string, allowLAN bool) (string, error) {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || u.User != nil || u.Host == "" || u.Hostname() == "" || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") || u.ForceQuery {
-		return "", errors.New("请输入服务根地址，如 http://127.0.0.1:18736，不能附带登录信息、路径或参数")
+		return "", errors.New("请输入服务根地址，如 http://127.0.0.1:18738，不能附带登录信息、路径或参数")
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return "", errors.New("仅支持 HTTPS 或受信任的内网 HTTP 地址")
@@ -142,7 +142,7 @@ func (c *Client) request(ctx context.Context, method, path string, body any, out
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("X-Nexus", "1")
-	req.Header.Set("User-Agent", "NexusDesk12/1.2.0")
+	req.Header.Set("User-Agent", "NexusDesk13/1.3.0")
 	if reader != nil {
 		req.Header.Set("Content-Type", ctype)
 	}
@@ -195,7 +195,7 @@ func (c *Client) Login(ctx context.Context, username, password string) (RemoteSt
 	if username == "" || password == "" {
 		return RemoteState{}, errors.New("请填写账号与密码")
 	}
-	// 1.2 has its own data and session cookie. Reject a mistaken A address
+	// 1.3 has its own data and session cookie. Reject a mistaken A address
 	// before sending the account name, password or any project material.
 	var health struct {
 		App     string `json:"app"`
@@ -205,8 +205,8 @@ func (c *Client) Login(ctx context.Context, username, password string) (RemoteSt
 	if err := c.request(ctx, http.MethodGet, "/health", nil, &health); err != nil {
 		return RemoteState{}, err
 	}
-	if !health.OK || health.App != "nexus" || !strings.HasPrefix(health.Version, "1.2.") {
-		return RemoteState{}, errors.New("请连接脉络 1.2 版业务服务，本机默认端口 18736")
+	if !health.OK || health.App != "nexus" || !strings.HasPrefix(health.Version, "1.3.") {
+		return RemoteState{}, errors.New("请连接脉络 1.3 版业务服务，本机默认端口 18738")
 	}
 	if err := c.request(ctx, http.MethodPost, "/login", map[string]string{"username": username, "password": password}, &login); err != nil {
 		return RemoteState{}, err

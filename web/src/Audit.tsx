@@ -8,8 +8,8 @@ import {download,request} from './api'
 import {indexState} from './business/model'
 import {localVerify,asReport,type Exported,type Verdict} from './auditLocal'
 
-type Online={ok:boolean;count:number;head:string;failed_id?:string;anchor_found?:boolean;corrupt_version_ids?:string[];corrupt_delivery_ids?:string[]}
-const names:Record<string,string>={customers:'客户档案',contacts:'联系人',opportunities:'商机',followups:'跟进',contracts:'合同',projects:'项目',entries:'票款',deliveries:'交付',documents:'文件',shares:'传阅',users:'账号',versions:'文件版本',backups:'备份',system:'工作区'}
+type Online={ok:boolean;count:number;head:string;failed_id?:string;anchor_found?:boolean;corrupt_version_ids?:string[];corrupt_delivery_ids?:string[];corrupt_intake_ids?:string[];corrupt_resource_ids?:string[]}
+const names:Record<string,string>={customers:'客户档案',contacts:'联系人',opportunities:'商机',followups:'跟进',contracts:'合同',projects:'项目',entries:'票款',deliveries:'交付',documents:'文件',shares:'传阅',users:'账号',versions:'文件版本',backups:'备份',resources:'机会资料',system:'工作区',work_tasks:'任务',payment_plans:'回款计划'}
 
 function Independent({p,close}:{p:Desk;close:()=>void}){
   const [sample,setSample]=useState(()=>asReport(p.state.audit)),[anchor,setAnchor]=useState(''),[name,setName]=useState('本次会话的审计副本')
@@ -110,6 +110,8 @@ export default function AuditPage(p:Desk){
               {verification.anchor_found!==undefined&&<div>独立摘要{verification.anchor_found?'已匹配':'未匹配'}</div>}
               {verification.head!==head&&<div>核验后有新增记录，可重新核验。</div>}
               {!!verification.corrupt_version_ids?.length&&<div>原件异常 {verification.corrupt_version_ids.map(id=><button className="nx-link" key={id} onClick={()=>p.openFile(id,'verify')}>{ix.version(id)?.name||id}</button>)}</div>}
+              {!!verification.corrupt_intake_ids?.length&&<div>收件原件异常　{verification.corrupt_intake_ids.join('、')}</div>}
+              {!!verification.corrupt_resource_ids?.length&&<div>机会资料原件异常　{verification.corrupt_resource_ids.join('、')}</div>}
               {!!verification.corrupt_delivery_ids?.length&&<div>邮件异常 {verification.corrupt_delivery_ids.map(id=><button className="nx-link" key={id} onClick={()=>p.go('deliveries',id)}>{s.deliveries.find(d=>d.id===id)?.title||id}</button>)}</div>}
             </div>
           </div>}

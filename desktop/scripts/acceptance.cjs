@@ -31,7 +31,7 @@ async function startServer(){
  fs.closeSync(h);
  for(let n=0;n<150;n++){
   if(server.exitCode!==null)throw new Error("server exit: "+server.exitCode);
-  try{const resp=await fetch(api+"/health");if(resp.ok){const h=await resp.json();if(h.demo&&h.app==="nexus"&&h.version.startsWith("1.2."))return;}}catch(_){}
+  try{const resp=await fetch(api+"/health");if(resp.ok){const h=await resp.json();if(h.demo&&h.app==="nexus"&&h.version.startsWith("1.3."))return;}}catch(_){}
   await sleep(100);
  }
  throw new Error("server is not ready");
@@ -45,7 +45,7 @@ async function serverCall(route,data){
  const result=await response.json();assert.ok(response.ok,route+": "+JSON.stringify(result.detail));return result;
 }
 async function startDesk(){
- proc=spawn(desk,["--no-open"],{cwd:base,env:{...process.env,NEXUS_DESK_12_HOME:path.join(base,"state")},stdio:["ignore","pipe","inherit"]});
+ proc=spawn(desk,["--no-open"],{cwd:base,env:{...process.env,NEXUS_DESK_13_HOME:path.join(base,"state")},stdio:["ignore","pipe","inherit"]});
  let buf="";
  for await(const chunk of proc.stdout){
   buf+=chunk;
@@ -99,7 +99,7 @@ async function main(){
  await page.goto(link);
  await page.locator('body[data-ready="1"]').waitFor();
  assert.equal(new URL(page.url()).hash,"");
- assert.equal(await page.inputValue("#endpoint"),"http://127.0.0.1:18736");
+ assert.equal(await page.inputValue("#endpoint"),"http://127.0.0.1:18738");
  await capture("01-login");
  await page.fill("#endpoint",api.slice(0,-4));
  await page.fill("#username","sales");
@@ -226,7 +226,7 @@ async function main(){
  assert.equal(/青禾|Sales@2026|127\.0\.0\.1/.test(records),false);
  assert.deepEqual(browserErrors,[]);
  console.log("Delete-local-only / narrow layout / stop / logout / quit / index privacy OK");
- console.log("NEXUS_DESKTOP_12_E2E_PASS");
+ console.log("NEXUS_DESKTOP_13_E2E_PASS");
 }
 main().catch(async err=>{
  process.exitCode=1;

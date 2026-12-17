@@ -109,6 +109,13 @@ def validate_tree(root: Path) -> Path:
         root / "app/web/dist/intake/delivery.png",
         *(root / "app/server" / n for n in SERVER_FILES),
         root / "app/server/indexer.py",
+        root / "app/server/research.py",
+        root / "app/server/survey_reader.py",
+        root / "app/server/radar.py",
+        root / "app/web/dist/research/revisit.txt",
+        root / "app/web/dist/research/first-visit.csv",
+        root / "app/web/dist/research/visit-template.xlsx",
+        root / "app/web/dist/research/resources.json",
         root / "app/checks/sample.docx",
         root / "app/server/schema.sql",
     ):
@@ -187,10 +194,10 @@ def host_check(root: Path, temp: Path):
     sys.path.insert(0, app)
     launcher = importlib.import_module("launcher")
     require(
-        launcher.PORT == 18736
-        and launcher.SESSION == "nexus_intake12_session"
-        and launcher.EDITION == "1.2.0"
-        and launcher.DATA_SUBDIR == "Demo12",
+        launcher.PORT == 18738
+        and launcher.SESSION == "nexus_research13_session"
+        and launcher.EDITION == "1.3.1"
+        and launcher.DATA_SUBDIR == "Demo13",
         "Wrong B edition defaults",
     )
     # A sentinel stands in for an A-edition user directory without touching any real data.
@@ -226,8 +233,8 @@ def host_check(root: Path, temp: Path):
             )
             require(not (temp / "must-not-use").exists(), "Overrode data path")
             require(
-                (local / "NexusFiles" / "Demo12" / "nexus.sqlite3").is_file()
-                and launcher.marker().parent == local / "NexusFiles/Control12",
+                (local / "NexusFiles" / "Demo13" / "nexus.sqlite3").is_file()
+                and launcher.marker().parent == local / "NexusFiles/Control13",
                 "Wrong local database path",
             )
             signal.clear()
@@ -257,8 +264,15 @@ def host_check(root: Path, temp: Path):
     run()
     import sqlite3
 
-    db = local / "NexusFiles/Demo12/nexus.sqlite3"
+    db = local / "NexusFiles/Demo13/nexus.sqlite3"
     with sqlite3.connect(db) as conn:
+        require(
+            conn.execute("SELECT sum(amount) FROM payment_plans WHERE project_id='p-energy'").fetchone() == (10000000,)
+            and conn.execute("SELECT amount FROM entries JOIN entry_allocations USING(id) "
+                             "WHERE plan_id='term-energy-first'").fetchone() == (2000000,)
+            and conn.execute("SELECT count(*) FROM work_tasks WHERE project_id='p-energy' AND kind='supplement'").fetchone() == (1,),
+            "Missing demo payment schedule, receipt allocation or acceptance task",
+        )
         signature = conn.execute(
             "SELECT id,hash FROM audit ORDER BY rowid LIMIT 1"
         ).fetchone()

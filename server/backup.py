@@ -40,6 +40,7 @@ from .objects import (
 )
 from .store import (
     BUSINESS,
+    WORKFLOW,
     DB,
     SCHEMA,
     Row,
@@ -58,7 +59,11 @@ from .store import (
 router = APIRouter(prefix="/api/backups")
 MAGIC = b"NEXUS01\n"
 V1_TABLES = (*BUSINESS, "versions", "annotations", "shares", "sync_refs", "audit")
-TABLES = (*V1_TABLES, "intake", "intake_notes", "intake_commands")
+V2_TABLES = (*V1_TABLES, "intake", "intake_notes", "intake_commands")
+V3_TABLES = (*V2_TABLES, "surveys", "classifications", "resources", "resource_actions")
+TABLES = (*V3_TABLES, *WORKFLOW)
+SNAPSHOTS = {"nexus.backup.v1": V1_TABLES, "nexus.backup.v2": V2_TABLES, "nexus.backup.v3": V3_TABLES,
+             "nexus.backup.v4": TABLES}
 MAX_FRAME = 4 * MIB
 MAX_IMPORT = 128 * 1024 * MIB
 
@@ -82,6 +87,7 @@ class Frames:
         self.seq = 0
         if writing:
             self.header = MAGIC + secrets.token_bytes(24)
+            self.digest = hashlib.sha256(self.header)
             stream.write(self.header)
         else:
             self.header = stream.read(len(MAGIC) + 24)
@@ -100,8 +106,11 @@ class Frames:
             fail("单条记录过大，无法建立备份", 413)
         length = struct.pack(">I", len(data))
         nonce, aad = self.params(length)
+        encrypted = self.cipher.encrypt(nonce, data, aad)
         self.file.write(length)
-        self.file.write(self.cipher.encrypt(nonce, data, aad))
+        self.file.write(encrypted)
+        self.digest.update(length)
+        self.digest.update(encrypted)
 
     def write_json(self, data: object) -> None:
         self.write(canonical(data).encode())
@@ -125,7 +134,7 @@ class Frames:
 
 def object_keys(db: DB) -> list[str]:
     return [r[0] for r in db.execute(
-        "SELECT sha256 FROM versions UNION SELECT sha256 FROM intake UNION SELECT eml_sha256 FROM deliveries WHERE eml_sha256<>'' ORDER BY 1"
+        "SELECT sha256 FROM versions UNION SELECT sha256 FROM intake UNION SELECT sha256 FROM resources WHERE sha256<>'' UNION SELECT eml_sha256 FROM deliveries WHERE eml_sha256<>'' ORDER BY 1"
     )]
 
 
@@ -140,7 +149,7 @@ def write_snapshot(db: DB, cfg: Settings, file: BinaryIO, key: bytes, *, rescue:
     if not chain["ok"] and not rescue:
         fail("审计链未通过校验，请先核对现有数据", 409)
     frames = Frames(file, key, writing=True)
-    manifest = dict(format="nexus.backup.v2", created_at=now(), head=chain["head"], demo=cfg.demo,
+    manifest = dict(format="nexus.backup.v4", created_at=now(), head=chain["head"], demo=cfg.demo,
                     counts={t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in TABLES})
     frames.write_json(manifest)
     for table in TABLES:
@@ -168,7 +177,8 @@ def write_snapshot(db: DB, cfg: Settings, file: BinaryIO, key: bytes, *, rescue:
     frames.write(b"")
     file.flush()
     os.fsync(file.fileno())
-    return dict(created_at=manifest["created_at"], head=chain["head"], verified=healthy)
+    return dict(created_at=manifest["created_at"], head=chain["head"], verified=healthy,
+                sha256=frames.digest.hexdigest())
 
 
 def local_path(cfg: Settings, key: str) -> Path:
@@ -298,13 +308,13 @@ def load_snapshot(db: DB, cfg: Settings, source: Path, secret: bytes, dest: Path
     with source.open("rb") as fp:
         frames = Frames(fp, secret, writing=False)
         manifest = frames.read_json()
-        if manifest["format"] not in ("nexus.backup.v1","nexus.backup.v2") or not HEX.fullmatch(manifest["head"]):
+        if manifest["format"] not in SNAPSHOTS or not HEX.fullmatch(manifest["head"]):
             invalid()
         if manifest["demo"] is not cfg.demo:
             fail("演示数据和正式数据不能互相恢复，请使用对应模式的工作区", 409)
         if datetime.fromisoformat(manifest["created_at"]).tzinfo is None:
             invalid()
-        for table in (TABLES if manifest["format"] == "nexus.backup.v2" else V1_TABLES):
+        for table in SNAPSHOTS[manifest["format"]]:
             count = manifest["counts"][table]
             if type(count) is not int or not 0 <= count <= 10_000_000:
                 invalid()
@@ -328,6 +338,9 @@ def load_snapshot(db: DB, cfg: Settings, source: Path, secret: bytes, dest: Path
                 db.execute(sql, record)
         db.commit()
         valid_rows(db)
+        from . import research, radar, workflow
+        if not research.valid_snapshot(db) or not radar.valid_snapshot(db) or not workflow.valid_snapshot(db):
+            invalid()
         verification = verify_audit(db)
         if not verification["ok"] or verification["head"] != manifest["head"]:
             invalid()
@@ -339,7 +352,7 @@ def load_snapshot(db: DB, cfg: Settings, source: Path, secret: bytes, dest: Path
             if (not HEX.fullmatch(sha) or item["sha256"] != sha or type(size) is not int
                     or not 0 < size <= MAX_IMPORT):
                 invalid()
-            if db.execute("SELECT 1 FROM versions WHERE sha256=? AND size<>? UNION ALL SELECT 1 FROM intake WHERE sha256=? AND size<>?", (sha, size, sha, size)).fetchone():
+            if db.execute("SELECT 1 FROM versions WHERE sha256=? AND size<>? UNION ALL SELECT 1 FROM intake WHERE sha256=? AND size<>? UNION ALL SELECT 1 FROM resources WHERE sha256=? AND size<>?", (sha, size, sha, size, sha, size)).fetchone():
                 invalid()
             total += size
             h = hashlib.sha256()
@@ -386,7 +399,7 @@ def replace_rows(current: DB, candidate: DB) -> None:
     session and interrupted upload is invalidated before the transaction commits.
     """
     current.execute("PRAGMA defer_foreign_keys=ON")
-    for trigger in ("immutable_versions_delete", "immutable_audit_delete"):
+    for trigger in ("immutable_versions_delete", "immutable_audit_delete", "immutable_surveys_delete"):
         current.execute(f"DROP TRIGGER IF EXISTS {trigger}")
     for table in ("uploads", "sessions", *reversed(TABLES)):
         current.execute(f"DELETE FROM {table}")
@@ -396,7 +409,7 @@ def replace_rows(current: DB, candidate: DB) -> None:
         current.executemany(f"INSERT INTO {table} VALUES ({marks})", candidate.execute(
             f"SELECT * FROM {table} ORDER BY rowid"
         ))
-    for trigger in ("immutable_versions_delete", "immutable_audit_delete"):
+    for trigger in ("immutable_versions_delete", "immutable_audit_delete", "immutable_surveys_delete"):
         sql = candidate.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name=?", (trigger,)).fetchone()[0]
         current.execute(sql)
     if current.execute("PRAGMA foreign_key_check").fetchone() or not verify_audit(current)["ok"]:
@@ -457,10 +470,10 @@ def import_backup(request: Request, file: Annotated[UploadFile, File()], passphr
     with workspace(request, boss=True):
         secret = password(passphrase)
     with temporary(cfg) as path:
-        write_file(path, file.file, MAX_IMPORT)
+        sha, _ = write_file(path, file.file, MAX_IMPORT)
         with checked(cfg, path, secret) as (_, info, _):
             with workspace(request, write=True, boss=True) as (db, user):
-                key = register(cfg, path, dict(created_at=info["created_at"], head=info["head"], verified=True), "import")
+                key = register(cfg, path, dict(created_at=info["created_at"], head=info["head"], verified=True, sha256=sha), "import")
                 audit(db, user, "导入加密备份", "backups", key, f"快照摘要 {info['head']}")
                 return {"id": key}
 

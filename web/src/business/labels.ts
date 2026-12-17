@@ -1,7 +1,7 @@
 import type {Contract, Delivery, Entry, Opportunity, Project, Role} from '../types'
 
 export const stageLabels: Record<Opportunity['stage'], string> = {
-  lead: '初步接触',
+  lead: '初步线索',
   contact: '需求确认',
   proposal: '方案报价',
   negotiation: '合同洽谈',

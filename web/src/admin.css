@@ -36,3 +36,13 @@
   .nx-audit-line{display:flex;gap:6px 12px;flex-wrap:wrap;padding:14px 15px}.nx-audit-line>span:nth-child(4){flex-basis:100%;color:var(--muted);font-size:12px}.nx-audit-line>span:first-child{order:3;flex-basis:100%}.nx-audit-line>svg{display:none}.nx-audit-check{padding:16px}
   .nx-backup-notice{padding:0 15px 15px}.nx-backup-row{padding:14px}.nx-backup-row .nx-wrap{gap:7px}
 }
+
+.nx-nas{margin:0 21px 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+.nx-nas-line,.nx-nas-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.nx-nas-line{justify-content:space-between;font-size:13px}
+.nx-nas-main{font-size:14px;font-weight:600}
+.nx-nas-line select{min-width:0;flex:1 1 225px;font-size:13px;max-width:100%}
+.nx-nas-task{display:grid;gap:6px;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);padding-top:10px}
+.nx-nas-task progress{width:100%;height:6px;accent-color:var(--blue)}
+.nx-nas-task .nx-hash{overflow-wrap:anywhere}
+@media(max-width:640px){.nx-nas{margin:0 14px 14px;padding:10px}.nx-nas-line{gap:6px}.nx-nas-main{gap:5px;font-size:13px}}

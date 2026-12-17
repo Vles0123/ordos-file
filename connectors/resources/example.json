@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "source": "合作方样例",
+      "external_id": "TEST-2026-122",
+      "kind": "tender",
+      "title": "牧草种源与良种扩繁服务项目（虚构）",
+      "description": "演示公告。征集具有良种扩繁经验的牧草种植合作单位，请人工核验经营区域与资格材料。",
+      "keywords": [
+        "牧草",
+        "良种扩繁"
+      ],
+      "region": "鄂尔多斯",
+      "published_on": "2026-12-01",
+      "deadline": "",
+      "url": "",
+      "visibility": "managers"
+    },
+    {
+      "source": "合作方样例",
+      "external_id": "TEST-2026-123",
+      "kind": "research",
+      "title": "循环水换热器的在线除垢验证方法（虚构）",
+      "description": "适用于换热器结垢问题的中试研究，需先核对工况和材料。",
+      "keywords": [
+        "换热器",
+        "结垢"
+      ],
+      "visibility": "managers"
+    }
+  ]
+}

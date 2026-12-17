@@ -16,7 +16,7 @@ for source in sorted(root.rglob('*')):
     rel=source.relative_to(root.parent)
     if any(p.startswith('.') for p in rel.parts):
         raise ValueError('unexpected hidden file in release')
-    is_program = source.name in {'NexusDesk12', 'NexusDesk12.exe', 'nexus-desk-12'}
+    is_program = source.name in {'NexusDesk13', 'NexusDesk13.exe', 'nexus-desk-13'}
     members[rel.as_posix()] = (source.read_bytes(), 0o755 if is_program else 0o644)
 
 sample = root.name + '/示例工作目录/青禾牧场到货计划.docx'

@@ -52,24 +52,24 @@ archive_zip() {
   mv "$STAGE/$PACKAGE_NAME.zip" "$DIST/"
 }
 for cpu in arm64 amd64; do
-  stage_bundle "NexusDesk-1.2-macos-$cpu"
+  stage_bundle "NexusDesk-1.3-macos-$cpu"
   # A file provider can attach Finder metadata when the .app name first
   # appears. Sign the bundle before applying the final extension.
   app="$STAGE/MacPayload-$cpu"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
   cp packaging/Info.plist "$app/Contents/Info.plist"
   cp "$STAGE/icons/NexusDesk.icns" "$app/Contents/Resources/"
-  GOOS=darwin GOARCH="$cpu" CGO_ENABLED=1 go build -buildvcs=false -trimpath -ldflags='-s -w -buildid=' -o "$app/Contents/MacOS/NexusDesk12" .
+  GOOS=darwin GOARCH="$cpu" CGO_ENABLED=1 go build -buildvcs=false -trimpath -ldflags='-s -w -buildid=' -o "$app/Contents/MacOS/NexusDesk13" .
   codesign --force --sign - --timestamp=none "$app"
   codesign --verify --strict --verbose=2 "$app"
-  file "$app/Contents/MacOS/NexusDesk12"
-  if [[ "${NEXUS_DESK_12_VERIFY_UI:-0}" == 1 && "$(go env GOHOSTARCH)" == "$cpu" ]]; then
-    NEXUS_DESK_12_HOME="$STAGE/desk-check" "$app/Contents/MacOS/NexusDesk12" --smoke-test
+  file "$app/Contents/MacOS/NexusDesk13"
+  if [[ "${NEXUS_DESK_13_VERIFY_UI:-0}" == 1 && "$(go env GOHOSTARCH)" == "$cpu" ]]; then
+    NEXUS_DESK_13_HOME="$STAGE/desk-check" "$app/Contents/MacOS/NexusDesk13" --smoke-test
   fi
-  mv "$app" "$PACKAGE/脉络桌面助手 1.2.app"
+  mv "$app" "$PACKAGE/脉络桌面助手 1.3.app"
   archive_zip
 done
-stage_bundle NexusDesk-1.2-windows-amd64
+stage_bundle NexusDesk-1.3-windows-amd64
 cp ./*.go go.mod "$STAGE/crosswin/"
 cp ./ui/* "$STAGE/crosswin/ui/"
 go run packaging/winres.go -icons "$STAGE/icons" -out "$STAGE/crosswin/nexus_windows_amd64.syso"
@@ -77,24 +77,24 @@ go run packaging/winres.go -icons "$STAGE/icons" -out "$STAGE/crosswin/nexus_win
   cd "$STAGE/crosswin"
   export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
   go vet ./...
-  go build -buildvcs=false -trimpath -ldflags='-s -w -buildid= -H=windowsgui' -o "$PACKAGE/NexusDesk12.exe" .
+  go build -buildvcs=false -trimpath -ldflags='-s -w -buildid= -H=windowsgui' -o "$PACKAGE/NexusDesk13.exe" .
 )
-go run packaging/winres.go -icons "$STAGE/icons" -verify "$PACKAGE/NexusDesk12.exe"
-file "$PACKAGE/NexusDesk12.exe"
+go run packaging/winres.go -icons "$STAGE/icons" -verify "$PACKAGE/NexusDesk13.exe"
+file "$PACKAGE/NexusDesk13.exe"
 archive_zip
 for cpu in amd64 arm64; do
-  stage_bundle "NexusDesk-1.2-linux-$cpu"
+  stage_bundle "NexusDesk-1.3-linux-$cpu"
   CGO_ENABLED=0 GOOS=linux GOARCH="$cpu" go vet ./...
-  CGO_ENABLED=0 GOOS=linux GOARCH="$cpu" go build -buildvcs=false -trimpath -ldflags='-s -w -buildid=' -o "$PACKAGE/nexus-desk-12" .
-  file "$PACKAGE/nexus-desk-12"
+  CGO_ENABLED=0 GOOS=linux GOARCH="$cpu" go build -buildvcs=false -trimpath -ldflags='-s -w -buildid=' -o "$PACKAGE/nexus-desk-13" .
+  file "$PACKAGE/nexus-desk-13"
   python3 -B packaging/archive.py "$PACKAGE" "$STAGE/$PACKAGE_NAME.tar.gz"
   tar -tzf "$STAGE/$PACKAGE_NAME.tar.gz" >/dev/null
   mv "$STAGE/$PACKAGE_NAME.tar.gz" "$DIST/"
 done
-cp USER-GUIDE.md "$DIST/桌面助手 1.2 版使用说明.md"
+cp USER-GUIDE.md "$DIST/桌面助手 1.3 版使用说明.md"
 (
  cd "$DIST"
- shasum -a 256 NexusDesk-1.2-macos-{arm64,amd64}.zip NexusDesk-1.2-windows-amd64.zip NexusDesk-1.2-linux-{amd64,arm64}.tar.gz > SHA256SUMS
+ shasum -a 256 NexusDesk-1.3-macos-{arm64,amd64}.zip NexusDesk-1.3-windows-amd64.zip NexusDesk-1.3-linux-{amd64,arm64}.tar.gz > SHA256SUMS
  shasum -a 256 -c SHA256SUMS
 )
 printf 'Release files are in %s\n' "$DIST"

@@ -42,6 +42,12 @@ export default function Relations(p:Desk) {
   follow.forEach(f=>add({name:ix.userName(f.user_id)+' 记录跟进',sub:f.body,time:f.created_at,icon:MessageSquareText,tone:'purple',open:nameTo('opportunities',opp.id),kind:'history'}))
   if(contract.reviewed_at)add({name:ix.userName(contract.reviewer_id)+' 审批通过',sub:contract.number+' · '+(contract.review_comment||contract.title),time:contract.reviewed_at,icon:BadgeCheck,tone:'green',open:nameTo('contracts',contract.id),file:contractVersion,kind:'contract'})
   add({name:'实际签约并建立项目',sub:contract.number+' · '+price(contract.amount),time:contract.signed_date,icon:FolderKanban,tone:'green',open:nameTo('projects',projectId),file:contractVersion,kind:'contract'})
+  for(const a of ix.reviews(projectId))add({name:{accepted:'验收通过',returned:'退回补件',reopened:'重新开启'}[a.outcome],
+    sub:[a.contact,ix.userName(a.user_id)+' 登记',a.note].filter(Boolean).join(' · '),time:a.date,icon:BadgeCheck,
+    tone:a.outcome==='accepted'?'green':'amber',open:nameTo('projects',projectId),file:ix.version(a.version_id),kind:'project'})
+  for(const t of ix.workByProject(projectId))if(t.status==='done')add({name:t.kind==='supplement'?'提交补件':'完成项目任务',
+    sub:[ix.userName(t.closed_by),t.title,t.note].join(' · '),time:t.closed_at,icon:FileText,tone:'blue',
+    open:nameTo('projects',projectId),file:ix.version(t.version_ids[0]),kind:'project'})
   bills.forEach(b=>add({name:entryLabels[b.kind]+' '+price(b.amount),sub:[b.number,b.note].filter(Boolean).join(' · ')||project.title,time:b.date,icon:b.kind==='invoice'?ReceiptText:Banknote,tone:b.kind==='refund'?'amber':'green',open:nameTo('entries',b.id),file:ix.version(b.version_ids[0]),kind:b.kind==='invoice'?'invoice':'payment'}))
   deliveries.forEach(d=>add({name:(d.status==='sent'&&d.mode==='local'?'本地发件留档':deliveryLabels[d.status])+' · '+d.title,sub:d.to_email+' · '+d.version_ids.length+' 份附件',time:d.sent_at||d.created_at,icon:MailCheck,tone:d.status==='sent'?'green':'amber',open:nameTo('deliveries',d.id),file:ix.version(d.version_ids[0]),kind:'delivery'}))
   for(const r of docs)for(const v of r.versions)add({name:v.name+' · V'+v.version,sub:ix.userName(v.user_id)+' 保存 · '+(v.note||'查看原件'),icon:FileText,time:v.created_at,tone:'blue',open:()=>openFile(v.id),kind:'files'})

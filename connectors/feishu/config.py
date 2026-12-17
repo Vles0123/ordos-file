@@ -98,7 +98,7 @@ class Policy:
             "direct_replies",
         }:
             raise Invalid("白名单格式或字段名错误。")
-        port = data.get("loopback_port", 18736)
+        port = data.get("loopback_port", 18738)
         if type(port) is not int or not 1 <= port <= 65535:
             raise Invalid("loopback_port 应为有效端口号。")
         tenant = data.get("tenant")

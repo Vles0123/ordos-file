@@ -34,8 +34,8 @@ function Drop({label,multiple,pick,hint}:{label:string;multiple:boolean;pick:(fi
   </>
 }
 
-export function Attachments({p,target,ids,set,single=false,required=false,label='附件',initialDocument}: {
-  p:Biz;target:Target;ids:string[];set:(value:string[])=>void;single?:boolean;required?:boolean;label?:string;initialDocument?:string
+export function Attachments({p,target,ids,set,single=false,required=false,label='附件',initialDocument,projectOnly}: {
+  p:Biz;target:Target;ids:string[];set:(value:string[])=>void;single?:boolean;required?:boolean;label?:string;initialDocument?:string;projectOnly?:boolean
 }) {
   const {ix}=p
   const busy=useContext(AttachContext)
@@ -50,7 +50,8 @@ export function Attachments({p,target,ids,set,single=false,required=false,label=
   const customer=target.customer_id
   const closeness=(d:Doc)=>Number(!!target.project_id&&d.project_id===target.project_id)*2+
     Number(!!target.opportunity_id&&d.opportunity_id===target.opportunity_id)
-  const docs=customer?ix.documents(customer).filter(active).sort((a,b)=>closeness(b)-closeness(a)||byLatest(a,b)):[]
+  const docs=customer?ix.documents(customer).filter(d=>active(d)&&(!projectOnly||d.project_id===target.project_id))
+    .sort((a,b)=>closeness(b)-closeness(a)||byLatest(a,b)):[]
   const results=docs.filter(d=>matches(filter,d.name,ix.version(d.latest_version_id)?.name))
   const selected=docs.find(x=>x.id===docId)
   const existing=single?ix.doc(selectedDoc||''):undefined
