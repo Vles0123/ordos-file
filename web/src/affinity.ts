@@ -24,15 +24,17 @@ export function associations(map:FileIndex,r:FileRecord,v:Version):Association[]
  const facts=new Map<string,Proof[]>()
  const activity=new Set<string>()
  for(const version of r.versions){
-   function add(x:{id:string;customer_id:string;project_id:string;archived:boolean},label:string){
+   function add(x:{id:string;customer_id:string;project_id:string;archived?:boolean},label:string){
      if(!x.project_id||x.customer_id!==cid)return
      const list=facts.get(x.project_id)||[]
-     list.push({version,ref:x.id,label,archived:x.archived})
+     list.push({version,ref:x.id,label,archived:!!x.archived})
      facts.set(x.project_id,list)
    }
    for(const c of map.contracts(version.id))add(c,'合同原件 '+(c.number||c.title))
    for(const d of map.deliveries(version.id))add(d,(d.status==='sent'?(d.mode==='local'?'演示发件':'发件留档'):'交付'+deliveryLabels[d.status])+' · '+d.title)
    for(const e of map.entries(version.id))add(e,entryLabels[e.kind]+'凭证 '+(e.number||e.date))
+   for(const a of map.reviews(version.id))add(a,(a.outcome==='returned'?'退回凭证 ':'验收凭证 ')+a.date+' · '+a.contact)
+   for(const t of map.taskProofs(version.id))add(t,(t.kind==='supplement'?'补件凭证 ':'任务凭证 ')+t.title)
    for(const f of map.followups(version.id))if(f.customer_id===cid&&!f.archived&&f.opportunity_id)activity.add(f.opportunity_id)
  }
  // Don't promote machine-written summaries or bare customer names to business evidence.

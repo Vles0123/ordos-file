@@ -191,11 +191,13 @@ export function Timeline({p,customerId,opportunityId,canEdit}: {
   </div>}>
     {shown.length?<div className="biz-timeline">{shown.map((t:Followup)=>{
       const o=p.ix.opportunity(t.opportunity_id)
-      const editable=canEdit&&(!o||!o.archived)
+      const locked=p.ix.taskRecord(t.id)
+      const editable=canEdit&&(!o||!o.archived)&&!locked
       return <article key={t.id}>
         <div className="biz-between">
           <div className="biz-inline">
             <strong>{p.ix.userName(t.user_id)}</strong><span className="biz-small">{when(t.created_at)}</span>
+            {locked&&<Badge tone="green">任务完成记录</Badge>}
             {dateCN(t.updated_at) && t.updated_at!==t.created_at&& <span className="biz-small">已更正</span>}
           </div>
           {editable&& <div className="biz-actions">

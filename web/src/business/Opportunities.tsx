@@ -1,4 +1,7 @@
 import {useState} from 'react'
+import {Commitments} from './Commitments'
+import {Form} from './Form'
+import {appointment,submissionId,openTasks} from './workflow'
 import {BriefcaseBusiness, CalendarClock, ChartNoAxesCombined, ChevronRight, CopyCheck, FilePlus2, Pencil, Plus} from 'lucide-react'
 import type {Opportunity} from '../types'
 import {Badge, Button, Money, PageTitle, money} from '../ui'
@@ -12,8 +15,12 @@ import {
 } from './Views'
 
 const progressing=(o:Opportunity)=>o.stage!=='won'&&o.stage!=='lost'
-const requiresFollowup=(o:Opportunity)=>progressing(o)&&!!o.next_date&&o.next_date<=today()
-type View='all'|'due'|'active'|'won'|'lost'
+function nextDate(ix:Biz['ix'],o:Opportunity){
+  const last=ix.followups(o.customer_id).filter(f=>!f.archived&&f.opportunity_id===o.id)
+    .sort((a,b)=>b.created_at.localeCompare(a.created_at)||b.updated_at.localeCompare(a.updated_at))[0]
+  return [appointment(o,last),openTasks(ix.workByDeal(o.id))[0]?.due_date].filter(Boolean).sort()[0]||''
+}
+type View='all'|'due'|'active'|'won'|'lost'|'lead'
 
 export function Opportunities({p}:{p:Biz}) {
   const [query,setQuery]=useState('')
@@ -27,13 +34,15 @@ export function Opportunities({p}:{p:Biz}) {
   const {ix}=p
   const all=p.state.opportunities.filter(o=>ix.opportunityOpen(o.id)!==archived&&dateCN(o.created_at).startsWith(year))
   const activeRows=all.filter(progressing)
-  const due=all.filter(requiresFollowup)
+  const next=(o:Opportunity)=>nextDate(ix,o)
+  const due=all.filter(o=>next(o)&&next(o)<=today())
+  const leads=all.filter(o=>o.stage==='lead')
   const won=all.filter(x=>x.stage==='won')
   const lost=all.filter(x=>x.stage==='lost')
-  const groups={all,active:activeRows,due,won,lost}
+  const groups={all,active:activeRows,due,won,lost,lead:leads}
   const rows=groups[view].filter(o=>matches(query,o.title,o.notes,ix.customerName(o.customer_id),
     stageLabels[o.stage],ix.userName(ix.customer(o.customer_id)?.owner_id||''))).sort(
-      view==='due'?(a,b)=>a.next_date.localeCompare(b.next_date):byLatest)
+      view==='due'?(a,b)=>next(a).localeCompare(next(b)):byLatest)
   const signed=all.flatMap(o=>ix.contracts(o.id)).filter(c=>c.status==='signed')
   const owner=(o:Opportunity)=>ix.userName(ix.customer(o.customer_id)?.owner_id||'')
   return <>
@@ -43,16 +52,17 @@ export function Opportunities({p}:{p:Biz}) {
         <Button variant="primary" icon={Plus} onClick={()=>p.edit({type:'opportunity'})}>新建商机</Button>
       </div>}/>
     {!archived&&<Stats items={[
-      {label:'在用商机',value:all.length,icon:BriefcaseBusiness,info:(year?year+' 年':'全部年度')+'创建'},
+      {label:'线索与商机',value:all.length,icon:BriefcaseBusiness,info:(year?year+' 年':'全部年度')+'创建'},
       {label:'待跟进',value:due.length,icon:CalendarClock,tone:due.length?'amber':'gray',info:'今天及逾期'},
       {label:'已转化商机',value:won.length,icon:CopyCheck,tone:'green',info:'累计签约 '+signed.length+' 份合同'},
-      {label:'商机转化率',value:pct(won.length,all.length),icon:ChartNoAxesCombined,tone:'purple',info:'转化数 ÷ 在用商机数'},
+      {label:'综合签约率',value:pct(won.length,all.length),icon:ChartNoAxesCombined,tone:'purple',info:'签约数 ÷ 线索与商机总数'},
     ]}/>}
     {archived&&all.some(active)&&<Notice>包含所属客户已归档的商机。恢复客户档案后，可继续维护下级记录。</Notice>}
     <section className="panel biz-list">
       <div className="biz-toolbar">
         <Segments<View> label="商机状态" value={view} onChange={setView} options={[
-          {value:'all',label:'全部',count:all.length},{value:'active',label:'推进中',count:activeRows.length},
+          {value:'all',label:'全部',count:all.length},{value:'lead',label:'初步线索',count:leads.length},
+          {value:'active',label:'推进中',count:activeRows.length},
           {value:'due',label:'待跟进',count:due.length},{value:'won',label:'已转化',count:won.length},
           {value:'lost',label:'已失单',count:lost.length},
         ]}/>
@@ -68,7 +78,7 @@ export function Opportunities({p}:{p:Biz}) {
           {title:'商机阶段',sort:o=>o.stage,cell:o=><Badge tone={stageTone[o.stage]} dot>{stageLabels[o.stage]}</Badge>},
           {title:'负责人',sort:owner,cell:owner},
           {title:'预计金额',right:true,sort:o=>o.amount,cell:o=>o.amount?<Money value={o.amount}/>:<span className="biz-small">未估算</span>},
-          {title:'下次跟进',sort:o=>progressing(o)?o.next_date:'',cell:o=>progressing(o)?<Due date={o.next_date}/>:<span className="biz-small">—</span>},
+          {title:'下次跟进',sort:next,cell:o=>next(o)?<Due date={next(o)}/>:<span className="biz-small">—</span>},
           {title:'合同',sort:o=>ix.contracts(o.id).filter(active).length,cell:o=>ix.contracts(o.id).filter(active).length},
           {title:'',width:'34px',cell:()=> <ChevronRight size={16} className="biz-chevron"/>},
         ]}/>
@@ -77,6 +87,7 @@ export function Opportunities({p}:{p:Biz}) {
 }
 
 function OpportunityDetail({p,o}:{p:Biz;o:Opportunity}) {
+  const [conversion,setConversion]=useState<{request_id:string;updated_at:string}>()
   const [tab,setTab]=useState<'overview'|'files'>('overview')
   const {ix}=p
   const contracts=ix.contracts(o.id).slice().sort(byLatest)
@@ -97,12 +108,18 @@ function OpportunityDetail({p,o}:{p:Biz;o:Opportunity}) {
       actions={<>
         {ix.customerOpen(o.customer_id)&&<ArchiveButton p={p} entity="opportunities" item={o} title={o.title} small/>}
         {editable&&<>
+          {o.stage==='lead'&&<Button onClick={()=>setConversion({request_id:submissionId(),updated_at:o.updated_at})}>转为商机</Button>}
           <Button icon={Pencil} onClick={()=>p.edit({type:'opportunity',opportunity:o})}>编辑商机</Button>
           {createContract&&<Button icon={FilePlus2} onClick={()=>p.edit({type:'contract',opportunityId:o.id})}>新建合同</Button>}
           <Button icon={Plus} variant="primary" onClick={()=>p.edit({type:'followup',customerId:o.customer_id,opportunityId:o.id})}>写跟进</Button>
         </>}
       </>}/>
     <ArchivedNote item={o} parentClosed={!ix.customerOpen(o.customer_id)}/>
+    {conversion&&<Form title="确认客户需求" subtitle={o.title} close={()=>setConversion(undefined)} label="确认转为商机" submit={async()=>{
+      await p.post('/opportunities/'+o.id,{...conversion,stage:'contact'})
+      setConversion(undefined)
+      p.toast('已转为商机，原文件和跟进记录保留')
+    }}><Notice tone="blue">请核实客户有明确需求。确认后进入需求确认阶段，首次转化时间会保留。</Notice></Form>}
     {o.stage==='lost'&&<Notice tone="amber">商机已失单。如需继续洽谈，可编辑商机并调整阶段。</Notice>}
     {signed.length>0&&<Notice tone="green">
       此商机已计 1 次转化，累计签约 {signed.length} 份合同，关联 {projects.length} 个项目。历史合同与原始跟进记录均保留。
@@ -114,7 +131,9 @@ function OpportunityDetail({p,o}:{p:Biz;o:Opportunity}) {
           <Info items={[
             ['预计金额',o.amount?<Money value={o.amount}/>:'未估算'],
             ['累计签约',signed.length?<Money value={totalSigned}/>:'—'],
-            ['下次跟进',<Due date={o.next_date} settled={!progressing(o)}/>],
+            ['线索转化',ix.leadPath(o.id)?.qualified_at?dateCN(ix.leadPath(o.id)!.qualified_at)+' · '+ix.userName(ix.leadPath(o.id)!.qualified_by):
+              o.stage==='lead'||ix.leadPath(o.id)?'尚未转为商机':'未登记线索来源'],
+            ['下次跟进',<Due date={nextDate(ix,o)} settled={!progressing(o)&&!openTasks(ix.workByDeal(o.id)).length}/>],
             ['需求与备注',o.notes],
           ]}/>
         </Section>
@@ -129,7 +148,10 @@ function OpportunityDetail({p,o}:{p:Biz;o:Opportunity}) {
             key={project.id} onOpen={()=>p.go('projects',project.id)}/>)}
         </Section>}
       </div>
-      <Timeline p={p} customerId={o.customer_id} opportunityId={o.id} canEdit={editable}/>
+      <div className="biz-stack">
+        <Commitments p={p} cid={o.customer_id} oid={o.id} editable={editable}/>
+        <Timeline p={p} customerId={o.customer_id} opportunityId={o.id} canEdit={editable}/>
+      </div>
     </div>:<FileRows p={p} docs={docs} target={{customer_id:o.customer_id,opportunity_id:o.id}} canEdit={editable}/>}
   </>
 }

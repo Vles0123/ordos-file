@@ -1,0 +1,11 @@
+.biz .wf-item,.biz .wf-stack{display:grid;gap:7px;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.biz .wf-item+.wf-item,.biz .wf-stack+.wf-item,.biz .wf-caption+.wf-item{border-top:1px solid var(--line);margin-top:13px;padding-top:13px}
+.biz .wf-item .biz-between{align-items:baseline;gap:8px;flex-wrap:wrap}
+.biz .wf-item strong{font-size:14px}
+.biz .wf-item .biz-pre{font-size:13px;line-height:1.65}
+.biz .wf-fold{margin-top:10px;overflow-wrap:anywhere;font-size:13px;color:var(--muted)}
+.biz .wf-fold summary{cursor:pointer;color:var(--primary);padding-block:5px}
+.biz .wf-fold .wf-item,.biz .wf-fold p{margin-top:8px}
+.biz .wf-caption{display:flex;gap:5px 13px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--text)}
+.biz .wf-item+.biz-small{margin-top:12px}
+.biz .wf-ref{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

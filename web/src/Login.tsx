@@ -8,7 +8,7 @@ import './login.css'
 
 type LoginProps={ready:()=>Promise<void>; message?:string}
 const demoUsers=[
-  {key:'boss', icon:Crown, copy:'审批与审计', pw:'Boss@2026'},
+  {key:'boss', icon:Crown, copy:'经营与审批', pw:'Boss@2026'},
   {key:'sales',icon:BriefcaseBusiness,copy:'跟进与签约',pw:'Sales@2026'},
   {key:'ops',icon:Building2,copy:'票款与交付',pw:'Ops@2026'},
 ] as const
@@ -70,6 +70,6 @@ export function Login({ready,message}:LoginProps){
       </form>
       <div className="nx-login-tip"><ShieldCheck size={15}/>{demo?'仅含虚构业务样例，请勿存放真实客户资料':'仅限获得授权的企业成员访问'}</div>
     </div></section>
-    <small className="nx-login-ver">Nexus　/　v1.0</small>
+    <small className="nx-login-ver">Nexus　/　v1.3</small>
   </main>
 }

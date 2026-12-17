@@ -15,6 +15,7 @@ export function UploadDialog({p,target,close}:{p:Desk;target:Target;close:()=>vo
   const [items,setItems]=useState<Queued[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false)
   const [customer,setCustomer]=useState(doc?.customer_id||target.customer_id||ix.project(target.project_id||'')?.customer_id||ix.opportunity(target.opportunity_id||'')?.customer_id||'')
   const [oid,setOid]=useState(doc?.opportunity_id||target.opportunity_id||ix.project(target.project_id||'')?.opportunity_id||'')
+  const [mark,setMark]=useState({line:'',material:'',occurred_on:''})
   const [pid,setPid]=useState(doc?.project_id||target.project_id||''),[note,setNote]=useState(target.note||'')
   const customers=s.customers.filter(active).sort(byName)
   const projects=ix.projects(customer).filter(x=>ix.projectOpen(x.id)&&(!oid||x.opportunity_id===oid))
@@ -43,7 +44,7 @@ export function UploadDialog({p,target,close}:{p:Desk;target:Target;close:()=>vo
     for(const {file} of remaining){
       try{
         update(file,{progress:0,error:undefined})
-        const res=await p.upload(file,locked?{document_id:doc!.id,customer_id:customer,note}:{customer_id:customer,project_id:pid,opportunity_id:oid,note},n=>update(file,{progress:n}))
+        const res=await p.upload(file,locked?{document_id:doc!.id,customer_id:customer,note,...mark}:{customer_id:customer,project_id:pid,opportunity_id:oid,note,...mark},n=>update(file,{progress:n}))
         id=res.version_id;update(file,{versionId:id,progress:100})
       }catch(e){failures++;update(file,{error:errMsg(e)})}
     }
@@ -68,6 +69,11 @@ export function UploadDialog({p,target,close}:{p:Desk;target:Target;close:()=>vo
           <Field label="关联项目"><select className="control" disabled={busy||partial||!customer} value={pid} onChange={e=>{setPid(e.target.value);if(e.target.value)setOid(ix.project(e.target.value)?.opportunity_id||'')}}>
             <option value="">不指定</option>{projects.map(o=><option value={o.id} key={o.id}>{o.title}</option>)}</select></Field>
         </div></>}
+      <details className="rs-extra"><summary>业务日期与分类 · 选填</summary>
+        <div className="rs-mark-form"><Field label="业务日期"><input type="date" className="control" value={mark.occurred_on} onChange={e=>setMark({...mark,occurred_on:e.target.value})}/></Field>
+        <Field label="业务类型"><select aria-label="业务类型" className="control" value={mark.line} onChange={e=>setMark({...mark,line:e.target.value})}><option value="">跟随项目</option>{s.lines.map(x=><option key={x}>{x}</option>)}</select></Field>
+        <Field label="资料类别"><select aria-label="资料类别" className="control" value={mark.material} onChange={e=>setMark({...mark,material:e.target.value})}><option value="">自动识别</option>{s.materials.map(x=><option key={x}>{x}</option>)}</select></Field></div>
+      </details>
       {items.length>0&&<div className="nx-queued">{items.map(({file,progress,error,versionId},i)=><div className="nx-row" key={i}>
         <FileStamp name={file.name} size={33}/><div className="nx-grow"><div className="nx-ell">{file.name}</div>
         {error?<small className="nx-field-error">{error}</small>:busy&&!versionId?<progress value={progress} max={100}/>:<small className="nx-small">{sizeText(file.size)}</small>}</div>

@@ -104,15 +104,16 @@ export function ProjectForm({p,close,project}:Props&{project:Project}) {
   const [status,setStatus]=useState(project.status)
   return <Form title="编辑项目" close={close} subtitle={p.ix.customerName(project.customer_id)}
     label="保存修改" submit={async data=>{
-      await p.post('/projects/'+project.id,{...data,status})
+      await p.post('/projects/'+project.id,{...data,status,updated_at:project.updated_at})
       p.done('项目已更新')
     }}>
     <Input name="title" label="项目名称" initial={project.title} required/>
     <Pair>
-      <Select label="项目状态" required options={options(projectLabels)} value={status} set={setStatus}/>
+      <Select label="项目状态" required options={options(projectLabels).filter(([k])=>k!=='completed'||project.status==='completed')} value={status} set={setStatus}/>
       <Input name="due_date" type="date" label="计划完成日期" initial={project.due_date}/>
     </Pair>
     <Area label="项目说明" name="notes" rows={5} initial={project.notes} placeholder="进度、交付要求、项目备注等"/>
-    {status==='completed'&&<Notice tone="blue">标记完成仅更新项目状态，待发批次和应收款仍以实际记录为准。</Notice>}
+    {project.status==='completed'&&status!=='completed'?<Notice tone="amber">重新开启会保留上次验收记录，再次完成时需重新验收。</Notice>:
+      <Notice tone="blue">在项目概览登记验收后，系统会将项目标为已完成。票款独立跟踪。</Notice>}
   </Form>
 }

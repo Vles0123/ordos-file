@@ -1,6 +1,6 @@
-import {useMemo,useState} from 'react'
+import {useMemo,useState,type ReactNode} from 'react'
 import {
- ArrowUpRight, BadgeCheck, Box, CalendarClock, Check, ChevronRight, CircleDollarSign, Clock3, FilePlus2, FileSearch, FileSignature, FolderKanban, History,
+ Radar, ScanText, CalendarRange, ArrowUpRight, BadgeCheck, Box, CalendarClock, Check, ChevronRight, CircleDollarSign, Clock3, FilePlus2, FileSearch, FileSignature, FolderKanban, History,
  Layers3, MailCheck, Plus, ReceiptText, ScanLine, Search, Send, ShieldCheck, UploadCloud, UsersRound, Wallet, type LucideIcon
 } from 'lucide-react'
 import type {Desk} from './App'
@@ -23,7 +23,7 @@ function amount(x:number){
   return x>=10000?<>{(x/10000).toLocaleString('zh-CN',{maximumFractionDigits:2})}<small>万元</small></>:<>{x.toLocaleString('zh-CN',{maximumFractionDigits:2})}<small>元</small></>
 }
 const invoiceText=(x:number)=>money(x,Number.isInteger(x)?0:2)
-export default function Home(p:Desk){
+export default function Home(p:Desk & {management?:ReactNode}){
   const {state:s,go}=p
   const [selected,setSelected]=useState(0),[all,setAll]=useState(false)
   const t=useMemo(()=>tasks(s),[s]), {ix}=t
@@ -34,7 +34,10 @@ export default function Home(p:Desk){
    [...t.review.map(c=>({title:c.title,context:ix.customerName(c.customer_id)+' · '+c.number+' · '+invoiceText(c.amount),tag:'待审批',tone:'amber' as Tone,icon:FileSignature,
       doIt:()=>go('contracts',c.id,ix.isBoss?'review':''),cta:ix.isBoss?'审批':'查看'})),
     ...t.sign.map(c=>({title:c.title,context:ix.customerName(c.customer_id)+' · '+c.number+' · '+invoiceText(c.amount),tag:'待签约',tone:'blue' as Tone,icon:BadgeCheck,doIt:()=>go('contracts',c.id,'sign'),cta:'签约'}))],
-   [...t.follow.map(o=>({title:o.title,context:ix.customerName(o.customer_id)+' · '+o.next_date+' 跟进',...due(o.next_date),icon:CalendarClock,doIt:()=>go('opportunities',o.id,'followup'),cta:'跟进',date:o.next_date})),
+   [...t.commitments.map(x=>({title:x.title,context:ix.customerName(x.customer_id)+' · '+ix.userName(x.owner_id)+' · '+x.due_date,
+      ...due(x.due_date),icon:CalendarClock,doIt:()=>x.project_id?go('projects',x.project_id):x.opportunity_id?go('opportunities',x.opportunity_id):go('customers',x.customer_id),
+      cta:'办理',date:x.due_date})),
+    ...t.follow.map(o=>({title:o.title,context:ix.customerName(o.customer_id)+' · '+o.next_date+' 跟进',...due(o.next_date),icon:CalendarClock,doIt:()=>go('opportunities',o.id,'followup'),cta:'跟进',date:o.next_date})),
     ...t.standalone.map(f=>({title:ix.customerName(f.customer_id),context:f.body,...due(f.next_date),icon:CalendarClock,doIt:()=>go('customers',f.customer_id),cta:'查看',date:f.next_date}))].sort((a,b)=>a.date.localeCompare(b.date)),
    t.payments.map(({project:a,bill})=>({title:a.title,context:'净回款 '+invoiceText(bill.net)+' · 合同 '+invoiceText(bill.amount),tag:'待收 '+invoiceText(bill.outstanding),tone:'amber',icon:CircleDollarSign,doIt:()=>go('projects',a.id,ix.manage?'payment':''),cta:ix.manage?'登记':'查看'})),
    [...t.delivery.map(d=>({title:d.title,context:ix.project(d.project_id)?.title+' · '+(d.to_email||'未填收件人'),...(d.status==='failed'?{tag:'发送失败',tone:'red' as Tone}:due(d.due_date)),icon:MailCheck,doIt:()=>go('deliveries',d.id),cta:'查看'})),
@@ -59,7 +62,17 @@ export default function Home(p:Desk){
     ...s.shares.filter(x=>x.user_id===s.user.id).map(x=>({id:x.id,dt:x.created_at,title:ix.userName(x.sender_id)+' 发来 '+(ix.version(x.version_id)?.name||'一份文件'),copy:x.message||'查看内部传阅',icon:Send,color:'blue',open:()=>go('shares',x.id)}))
   ].sort((a,b)=>b.dt.localeCompare(a.dt))
   return <div className="nx-home">
+    {p.management}
+    {p.management?<div className="mg-tools rs-insights panel">
+      <button onClick={()=>go('radar')}><span className="rs-inline-icon"><Radar size={20}/></span>
+        <div><b>机会匹配</b><span>{s.radar.pending?s.radar.pending+' 条客户匹配待核对':'查看标讯、政策和科研成果'}</span></div>
+        <ChevronRight size={16}/></button>
+      <button onClick={()=>go('survey')}><ScanText size={19}/>导入调研表</button>
+      <button onClick={()=>go('customers','','new')}><Plus size={19}/>新建客户</button>
+      <button onClick={()=>p.add()}><UploadCloud size={19}/>上传文件</button>
+    </div>:<>
     <PageTitle title="工作台" subtitle={metricsTitle}>
+      <Button icon={ScanText} onClick={()=>go('survey')}>导入调研表</Button>
       <Button icon={Plus} onClick={()=>go('customers','','new')}>新建客户</Button>
       <Button icon={UploadCloud} variant="primary" onClick={()=>p.add()}>上传文件</Button>
     </PageTitle>
@@ -67,6 +80,15 @@ export default function Home(p:Desk){
       <div className="nx-metric-top"><span className={'nx-tile nx-'+m.tone}><Icon size={20}/></span>{m.label}<ArrowUpRight size={16}/></div>
       <strong>{m.n}</strong><div className="nx-small">{m.meta}</div>
     </button>)}</div>
+    <section className="panel rs-insights">
+      <button onClick={()=>go('radar')}><span className="rs-inline-icon"><Radar size={21}/></span>
+        <div><b>{s.radar.pending?s.radar.pending+' 条客户匹配待核对':'查看机会匹配'}</b>
+          <span>{s.radar.resources?s.radar.resources+' 份资料涉及 '+Object.keys(s.radar.customers).length+' 家客户':'从客户需求查找标讯、政策和科研成果'}</span></div>
+        <ChevronRight size={17}/></button>
+      <button onClick={()=>go('opportunities')}><div className="rs-funnel">{(['lead','contact','won'] as const).map((stage,i)=><div key={stage}><b>{s.opportunities.filter(o=>!o.archived&&ix.customerOpen(o.customer_id)&&(stage==='contact'?['contact','proposal','negotiation'].includes(o.stage):o.stage===stage)).length}</b><span>{['初步线索','在谈商机','已签约商机'][i]}</span></div>)}</div><ChevronRight size={17}/></button>
+      <button onClick={()=>go('timeline')}><CalendarRange size={20}/><div><b>业务时间轴</b><span>按月回看项目与交付</span></div><ChevronRight size={17}/></button>
+    </section>
+    </>}
     <div className="nx-home-cols"><div className="nx-home-left">
       <section className="panel nx-tasks">
         <RowHead title="业务待办"><button className="nx-link" onClick={()=>go((['contracts','opportunities','entries','deliveries'] as const)[selected])}>进入{['合同','商机','台账','交付'][selected]}<ChevronRight size={15}/></button></RowHead>

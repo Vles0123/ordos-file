@@ -101,6 +101,14 @@ function Links({p,v,map,record:r,proof}:DetailProps&{proof?:string}){
     </div>
     <h3>V{v.version} 的业务凭证</h3>
     <IntakeOrigins key={v.id} p={p} v={v}/>
+    {map.reviews(v.id).map(a=><div {...marker(a.id)} key={a.id}>
+      <div className="nx-between nx-wrap"><b>{a.date} · {a.outcome==='returned'?'验收退回':'验收通过'}</b>
+        <Badge tone={a.outcome==='returned'?'amber':'green'}>凭证 V{v.version}</Badge></div>
+      <p>客户确认人 {a.contact} · {ix.userName(a.user_id)} 登记</p><p>{a.note}</p>
+      <button className="nx-link" onClick={()=>p.go('projects',a.project_id)}>查看项目验收 <ChevronRight size={14}/></button></div>)}
+    {map.taskProofs(v.id).map(t=><div {...marker(t.id)} key={t.id}>
+      <b>{t.title}</b><p>{ix.userName(t.closed_by)} · {fullTime(t.closed_at)} 办结</p><p>{t.note}</p>
+      <button className="nx-link" onClick={()=>p.go('projects',t.project_id)}>查看项目任务 <ChevronRight size={14}/></button></div>)}
     {sent.map(d=><div {...marker(d.id)} key={d.id}><div className="nx-between nx-wrap"><b><MailCheck size={16}/> {d.title}</b>
       <Badge tone={d.status==='sent'?'green':'amber'}>{d.mode==='local'?'本地模拟 · ':''}{deliveryLabels[d.status]}</Badge></div>
       <dl><dt>发送人</dt><dd>{ix.userName(d.user_id)} · {fullTime(d.sent_at)}</dd><dt>收件人</dt><dd>{d.to_email}</dd><dt>抄送留档</dt><dd>{d.cc_email||'—'}</dd>
@@ -148,7 +156,10 @@ function RestoreConfirm({p,v,r,review,leave,done}:{p:Desk;v:Version;r:FileRecord
     </div>
   </Modal>
 }
+import {Classify} from './research/Classify'
+import {Tags,ScanText} from 'lucide-react'
 export function FileDetail({p,start,close}:Props){
+  const [labeling,setLabeling]=useState(false)
   const [current,setCurrent]=useState<View>(start)
   const map=useMemo(()=>fileIndex(p.state),[p.state]),v=map.ix.version(current.id),r=v&&map.byDoc.get(v.document_id)
   const [review,setReview]=useState<string>()
@@ -174,6 +185,12 @@ export function FileDetail({p,start,close}:Props){
         </div>
         <select className="control nx-version-select" aria-label="切换文件版本" value={v.id} onChange={e=>switchView({id:e.target.value,mode:tab==='diff'?'preview':tab})}>{versionOptions}</select>
       </div>
+      {tab==='preview'&&<div className="rs-file-meta">
+        <span>{r.facets.get(v.id)?.line} · {r.facets.get(v.id)?.material} · {r.facets.get(v.id)?.date}</span>
+        {canEdit&&<button className="nx-link" onClick={()=>setLabeling(true)}><Tags size={14}/>标注</button>}
+        {canEdit&&r.customer?.kind==='customer'&&<button className="nx-link" onClick={()=>p.state.surveys.some(x=>x.version_id===v.id)?p.go('customers',r.doc.customer_id,'visits'):p.go('survey',r.doc.customer_id,v.id)}><ScanText size={14}/>{p.state.surveys.some(x=>x.version_id===v.id)?'查看调研记录':'提取调研字段'}</button>}
+      </div>}
+      {labeling&&<Classify p={p} v={v} close={()=>setLabeling(false)}/>}
       <ProjectLinks map={map} r={r} v={v} p={p} expanded={current.mode==='projects'} goProof={(id,proof)=>switchView({id,mode:'links',proof})}/>
       {r.versions.length>1&&<div className="nx-version-rail" aria-label="历史版本">
         {r.versions.map(x=><button key={x.id} title={x.note||x.name} onClick={()=>switchView({id:x.id,mode:tab==='diff'?'preview':tab})} className={x.id===v.id?'active':''}>

@@ -2,7 +2,7 @@ import type {FileRecord,FileIndex} from './core'
 import {today} from './core'
 import {shortDate} from './ui'
 import type {Version,Page,State} from './types'
-type Filter={year:string;customer:string;project:string;opportunity:string;status:string;archive:boolean}
+type Filter={month:string;line:string;material:string;year:string;customer:string;project:string;opportunity:string;status:string;archive:boolean}
 export type Hit={r:FileRecord;v:Version;snippet?:string;score:number}
 type Related={type:string;label:string;page:Page;id:string;sub?:string}
 export function parseQuery(raw:string){
@@ -17,7 +17,7 @@ export function parseQuery(raw:string){
     .split(/\s+/).map(x=>x.trim()).filter(Boolean)
   return {words:[...new Set(words)].slice(0,9),wantsSent,year:words.find(w=>/^20[0-9]{2}$/.test(w))}
 }
-export const defaultFilter:Filter={year:'',customer:'',project:'',opportunity:'',status:'',archive:false}
+export const defaultFilter:Filter={month:'',line:'',material:'',year:'',customer:'',project:'',opportunity:'',status:'',archive:false}
 export type BodyHits=Record<string,Map<string,string>>
 export function queryIndex(map:FileIndex,search:ReturnType<typeof parseQuery>,f:Filter,body:BodyHits) {
   const matches:Hit[]=[]
@@ -31,12 +31,20 @@ export function queryIndex(map:FileIndex,search:ReturnType<typeof parseQuery>,f:
     let best:Hit|undefined
     const context=r.context.toLowerCase()
     for(const v of versions){
+      const facet=r.facets.get(v.id)
+      // An invoice on one version does not make the next revision a deliverable of that project.
+      if(f.project&&r.projectIds.includes(f.project)&&!facet?.projects.includes(f.project)
+        &&r.versions.some(other=>r.facets.get(other.id)?.projects.includes(f.project)))continue
+      if(f.line&&facet?.line!==f.line||f.material&&facet?.material!==f.material)continue
+      if((f.month||f.year)&&!facet?.dates.some(d=>(!f.year||d.slice(0,4)===f.year)&&(!f.month||d.slice(5,7)===f.month)))continue
       const out=sent.filter(x=>x.version.id===v.id)
       if(search.wantsSent&&!out.length)continue
       const deliveries=map.deliveries(v.id)
       const names=[doc.name,v.name,'v'+v.version].join(' ').toLowerCase()
-      const details=[v.note,v.summary,...v.keywords,v.sha256,shortDate(v.created_at),map.ix.userName(v.user_id),...deliveries.flatMap(d=>[d.title,d.to_email,d.cc_email,shortDate(d.sent_at),d.body]),
-        ...map.entries(v.id).flatMap(e=>[e.number,e.note,e.date]),...map.followups(v.id).map(x=>x.body)].join(' ').toLowerCase()
+      const details=[facet?.line,facet?.material,facet?.date,v.note,v.summary,...v.keywords,v.sha256,shortDate(v.created_at),map.ix.userName(v.user_id),...deliveries.flatMap(d=>[d.title,d.to_email,d.cc_email,shortDate(d.sent_at),d.body]),
+        ...map.entries(v.id).flatMap(e=>[e.number,e.note,e.date]),...map.followups(v.id).map(x=>x.body),
+        ...map.reviews(v.id).flatMap(a=>[a.outcome==='returned'?'退回补件':'验收通过',a.date,a.contact,a.note,map.ix.userName(a.user_id)]),
+        ...map.taskProofs(v.id).flatMap(t=>[t.title,t.note,map.ix.userName(t.closed_by)])].join(' ').toLowerCase()
       let score=v.id===r.latest.id?1:0,snippet=''
       const ok=search.words.every(w=>{
         const excerpt=body[w]?.get(v.id)
@@ -65,7 +73,7 @@ export function related(s:State,words:string[]):Related[]{
     const all=[row.label,row.sub,extra].join(' ').toLowerCase()
     if(words.every(q=>all.includes(q)))hits.push(row)
   }
-  for(const c of s.customers.filter(x=>!x.archived))push({type:c.kind==='competitor'?'竞争对手':'客户',label:c.name,page:'customers',id:c.id,sub:c.industry},[c.phone,c.preference,c.notes,c.recent_deal].join(' '))
+  for(const c of s.customers.filter(x=>!x.archived))push({type:c.kind==='competitor'?'竞争对手':'客户',label:c.name,page:'customers',id:c.id,sub:c.industry},[c.phone,c.preference,c.notes,c.recent_deal,...Object.values(s.profiles?.[c.id]?.values||{})].join(' '))
   for(const c of s.contacts.filter(x=>!x.archived))push({type:'联系人',label:c.name,page:'customers',id:c.customer_id,sub:c.position},[c.phone,c.email].join(' '))
   for(const c of s.projects.filter(x=>!x.archived))push({type:'项目',label:c.title,page:'projects',id:c.id,sub:c.due_date},c.notes)
   for(const c of s.opportunities.filter(x=>!x.archived))push({type:'商机',label:c.title,page:'opportunities',id:c.id,sub:c.next_date},c.notes)

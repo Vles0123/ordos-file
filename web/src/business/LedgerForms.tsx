@@ -3,7 +3,8 @@ import {Banknote, Mail, MailCheck, Send} from 'lucide-react'
 import type {Delivery, Entry} from '../types'
 import {Button, money, sizeText} from '../ui'
 import {Attachments} from './Attachments'
-import {today} from './common'
+import {submissionId} from './workflow'
+import {textError,today} from './common'
 import {Amount, Area, Form, Input, Pair, Select, options, requireAttachments} from './Form'
 import {entryLabels} from './labels'
 import {active, byLatest, type Biz} from './model'
@@ -11,11 +12,11 @@ import {Prerequisite} from './PeopleForms'
 import {Info, Notice, VersionReference} from './Views'
 
 type Props={p:Biz;close:()=>void}
-function ProjectSelector({p,value,onChange,locked}:{
-  p:Biz;value:string;onChange:(v:string)=>void;locked:boolean
+function ProjectSelector({p,value,onChange,locked,delivery}:{
+  p:Biz;value:string;onChange:(v:string)=>void;locked:boolean;delivery?:boolean
 }) {
   return <Select label="关联项目" value={value} set={onChange} required disabled={locked} placeholder="请选择项目"
-    options={p.state.projects.filter(project=>p.ix.projectOpen(project.id)).sort(byLatest).map(project=>
+    options={p.state.projects.filter(project=>p.ix.projectOpen(project.id)&&(!delivery||project.status!=='completed')).sort(byLatest).map(project=>
       [project.id,project.title+' · '+p.ix.customerName(project.customer_id)])}/>
 }
 function NoProject({p,close}:Props) {
@@ -23,8 +24,12 @@ function NoProject({p,close}:Props) {
 }
 
 export function EntryForm({p,close,entry:e,projectId,kind:initial}:Props&{entry?:Entry;projectId?:string;kind?:Entry['kind']}) {
+  const [token]=useState(submissionId)
   const [project,setProject]=useState(e?.project_id||projectId||'')
   const [kind,setKind]=useState<Entry['kind']>(e?.kind||initial||'payment')
+  const [plan,setPlan]=useState(e?.plan_id||'')
+  const [duplicate,setDuplicate]=useState('')
+  const plans=p.ix.plans(project).filter(x=>!x.cancelled).sort((a,b)=>a.due_date.localeCompare(b.due_date))
   const [ids,setIds]=useState<string[]>(e?.version_ids||[])
   const selected=p.ix.project(project)
   const bill=selected&&p.ix.bill(selected)
@@ -32,19 +37,35 @@ export function EntryForm({p,close,entry:e,projectId,kind:initial}:Props&{entry?
   if(!p.state.projects.some(project=>p.ix.projectOpen(project.id)))return <NoProject p={p} close={close}/>
   return <Form title={(e?'更正':'登记')+label} close={close} width={630} label={e?'保存更正':'确认登记'} icon={Banknote}
     submit={async data=>{
-      const payload={...data,kind,amount:Number(data.amount),version_ids:ids}
-      const {id}=await p.post(e?'/entries/'+e.id:'/entries',e?payload:{...payload,project_id:project})
+      const check=JSON.stringify([project,kind,data.date,data.amount,plan])
+      const {separate,...fields}=data
+      const confirmed=!e&&!data.number&&separate===check
+      const payload={...fields,kind,amount:Number(data.amount),version_ids:ids,request_id:token,
+        updated_at:e?.updated_at,plan_id:kind==='invoice'?'':plan,confirm_separate:confirmed}
+      if(!e&&!data.number&&!confirmed&&p.ix.entries(project).some(row=>!row.archived&&row.kind===kind&&
+          row.date===data.date&&row.amount===Number(data.amount)&&!row.number)){
+        setDuplicate(check)
+        throw new Error('已有同日同金额的无单号记录，请核实流水或勾选下方的独立交易确认。')
+      }
+      const {id}=await p.post(e?'/entries/'+e.id:'/entries',e?payload:{...payload,project_id:project}).catch(error=>{
+        if(textError(error).includes('同日同金额的无单号记录'))setDuplicate(check)
+        throw error
+      })
       p.done(label+(e?'已更正':'已登记'),!e&&p.page==='entries'?['entries',id]:undefined)
     }}>
-    <ProjectSelector p={p} value={project} onChange={v=>{setProject(v);setIds([])}} locked={!!e||!!projectId}/>
+    <ProjectSelector p={p} value={project} onChange={v=>{setProject(v);setIds([]);setPlan('')}} locked={!!e||!!projectId}/>
     <Pair>
-      <Select label="票款类型" value={kind} set={setKind} required options={options(entryLabels)}/>
+      <Select label="票款类型" value={kind} set={v=>{setKind(v);setPlan('')}} required options={options(entryLabels)}/>
       <Input type="date" label={label+'日期'} required name="date" initial={e?.date||today()}/>
     </Pair>
     <Pair>
       <Amount label={label+'金额（元）'} initial={e?.amount}/>
-      <Input name="number" label={kind==='invoice'?'发票号码':'流水号'} initial={e?.number}/>
+      <Input name="number" label={kind==='invoice'?'发票号码':'流水号'} initial={e?.number} hint="同类单号不可重复登记"/>
     </Pair>
+    {kind!=='invoice'&&!!plans.length&&<Select label="流水归属" value={plan} set={setPlan}
+      placeholder="自动分配 · 优先覆盖较早到期的分期" hint={kind==='refund'?'选择与原回款相同的归属。':'指定某一期时，整笔金额计入该期。跨期到账可选自动分配。'}
+      options={plans.map(t=>[t.id,t.title+' · '+t.due_date+' · '+money(t.amount)])}/>}
+    {duplicate&&<label className="biz-check"><input key={duplicate} type="checkbox" name="separate" value={duplicate}/>我已核对，这是另一笔独立交易</label>}
     {bill&&<Notice tone={kind==='refund'?'amber':'blue'}>
       {kind==='refund'?'退款按正数登记，冲减回款。当前净回款 '+money(bill.net)+'。':
         kind==='invoice'?'合同金额 '+money(bill.amount)+'，当前已开票 '+money(bill.invoice)+'。':
@@ -63,7 +84,8 @@ export function DeliveryForm({p,close,delivery:d,projectId}:Props&{delivery?:Del
   const selected=p.ix.project(project)
   const contacts=p.ix.contacts(selected?.customer_id||'').filter(c=>active(c)&&c.email)
   const local=p.state.config.mail_mode==='local'
-  if(!p.state.projects.some(project=>p.ix.projectOpen(project.id)))return <NoProject p={p} close={close}/>
+  if(selected?.status==='completed'||!p.state.projects.some(project=>p.ix.projectOpen(project.id)&&project.status!=='completed'))
+    return <Prerequisite p={p} close={close} title="暂无可交付项目" description="完成验收后如需补充交付，请先重新开启项目。" action="前往项目" to={['projects']}/>
   return <Form title={d?'编辑交付批次':'新建交付批次'} subtitle="保存草稿后，核对收件人与版本，再确认发送。"
     close={close} width={678} label="保存草稿" icon={Mail} submit={async data=>{
       requireAttachments(ids)
@@ -71,7 +93,7 @@ export function DeliveryForm({p,close,delivery:d,projectId}:Props&{delivery?:Del
       const {id}=await p.post(d?'/deliveries/'+d.id:'/deliveries',d?{...payload,updated_at:d.updated_at}:{...payload,project_id:project})
       p.done('交付草稿已保存',['deliveries',id])
     }}>
-    <ProjectSelector p={p} value={project} onChange={v=>{setProject(v);setIds([]);setEmail('')}} locked={!!d||!!projectId}/>
+    <ProjectSelector delivery p={p} value={project} onChange={v=>{setProject(v);setIds([]);setEmail('')}} locked={!!d||!!projectId}/>
     <Input name="title" label="批次名称 / 邮件主题" required initial={d?.title} placeholder="如第二批交付 · 检测报告及签收单"/>
     <Pair>
       <label className="nx-field"><span className="nx-field-label">收件邮箱<b> *</b></span>

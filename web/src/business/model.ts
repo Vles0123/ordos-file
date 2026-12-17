@@ -46,6 +46,11 @@ export function indexState(s:State) {
   const user = byId(s.users), customer=byId(s.customers), opportunity=byId(s.opportunities)
   const project=byId(s.projects), contract=byId(s.contracts), doc=byId(s.documents)
   const version=byId(s.versions)
+  const tasks=s.work_tasks||[],plans=s.payment_plans||[],reviews=s.acceptance_events||[]
+  const workByDeal=group(tasks.filter(t=>!!t.opportunity_id),t=>t.opportunity_id)
+  const workByProject=group(tasks.filter(t=>!!t.project_id),t=>t.project_id)
+  const workByCustomer=group(tasks.filter(t=>!t.opportunity_id&&!t.project_id),t=>t.customer_id)
+  const taskRecord=byId(tasks.filter(t=>t.followup_id).map(t=>({...t,id:t.followup_id})))
   const versions=group(s.versions.slice().sort((a,b)=>b.version-a.version),v=>v.document_id)
   const byCustomer = <T extends {customer_id:string}>(rows:T[]) => group(rows,x=>x.customer_id)
   const meter = group(s.entries.filter(active),e=>e.project_id)
@@ -72,6 +77,8 @@ export function indexState(s:State) {
   const manage = s.user.role!=='sales'
   return {
     isBoss, manage,
+    workByDeal,workByProject,workByCustomer,taskRecord,
+    plans:group(plans,x=>x.project_id),reviews:group(reviews,x=>x.project_id),leadPath:byId(s.lead_paths||[]),
     customerOpen, opportunityOpen, contractOpen, projectOpen, bill,
     user,customer,opportunity,project,contract,doc,version,versions,isLatest,fromDocument,
     customerName:(id:string)=>customer(id)?.name||'客户不可见',
@@ -101,7 +108,8 @@ export function projectDocuments(p:Biz, project:Project):Doc[] {
     .filter(c=>c.id!==project.contract_id).map(c=>ix.version(c.version_id)?.document_id))
   const extra = new Set<string>([
     ix.contract(project.contract_id)?.version_id||'',
-    ...ix.followups(project.customer_id).filter(f=>f.opportunity_id===project.opportunity_id).flatMap(f=>f.version_ids),
+    ...ix.followups(project.customer_id).filter(f=>f.opportunity_id===project.opportunity_id).flatMap(f=>f.version_ids)
+      .filter(id=>{const doc=ix.doc(ix.version(id)?.document_id||'');return doc&&!doc.project_id&&!otherContracts.has(doc.id)}),
     ...ix.entries(project.id).flatMap(e=>e.version_ids),
     ...ix.deliveries(project.id).flatMap(d=>d.version_ids),
   ].map(id=>ix.version(id)?.document_id||''))

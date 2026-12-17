@@ -40,6 +40,7 @@ export function EntryList({p,project}:{p:Biz;project?:Project}) {
   const scoped=project?ix.entries(project.id):p.state.entries
   const all=scoped.filter(e=>(e.archived||!project&&!ix.projectOpen(e.project_id))===archived&&e.date.startsWith(year))
   const bill=balance(0,all)
+  const conflicts=scoped.filter(e=>p.state.entry_conflicts?.includes(e.id))
   const projectName=(e:Entry)=>ix.project(e.project_id)?.title||'项目不可见'
   const rows=all.filter(e=>(kind==='all'||kind===e.kind)&&matches(query,e.number,e.note,e.amount,
     projectName(e),ix.customerName(e.customer_id),e.date,...e.version_ids.map(id=>ix.version(id)?.name)))
@@ -47,7 +48,7 @@ export function EntryList({p,project}:{p:Biz;project?:Project}) {
   const cols:Column<Entry>[]=[
     {title:'类型 / 单号',sort:e=>e.number,cell:e=>{
       const Icon=entryIcons[e.kind]
-      return <Cell title={entryLabels[e.kind]} subtitle={e.number||'未填单号'}
+      return <Cell title={entryLabels[e.kind]+(p.state.entry_conflicts?.includes(e.id)?' · 待核对':'')} subtitle={e.number||'未填单号'}
         icon={<span className={'biz-document biz-'+entryTone[e.kind]}><Icon size={17}/></span>}/>
     }},
     ...(!project?[{title:'项目 / 客户',width:'26%',sort:projectName,cell:(e:Entry)=>
@@ -65,6 +66,9 @@ export function EntryList({p,project}:{p:Biz;project?:Project}) {
     {!project?<PageTitle title="票款台账" subtitle="按业务日期汇总在用记录。分期回款逐笔记录，退款冲减净回款。" actions={
       p.ix.manage?<EntryButtons p={p}/>:<Badge>只读</Badge>}/>:
       <div className="biz-subhead"><h3>分批开票与收退款</h3><EntryButtons p={p} projectId={project.id}/></div>}
+    {!!conflicts.length&&<Notice tone="amber">发现 {conflicts.length} 条同类单号重复的历史记录，金额按原账保留，请核对后更正或归档。
+      <div className="wf-ref">{conflicts.map(e=><LinkButton key={e.id} onClick={()=>p.go('entries',e.id)}>{e.number} · {projectName(e)} · {money(e.amount)}</LinkButton>)}</div>
+    </Notice>}
     {!archived&&!project&&<Stats items={[
       {label:'已开票',value:money(bill.invoice),tone:'blue',icon:ReceiptText,info:(year?year+' 年':'全部年度')+' · '+all.filter(e=>e.kind==='invoice').length+' 笔'},
       {label:'累计回款',value:money(bill.paid),icon:ArrowDownLeft,info:all.filter(e=>e.kind==='payment').length+' 笔回款'},
@@ -114,6 +118,8 @@ function EntryDetail({p,e}:{p:Biz;e:Entry}) {
         <Section title={label+'明细'}>
           <Info items={[
             [numberLabel,e.number],['业务日期',e.date],[label+'金额',<Money value={e.amount}/>],
+            ...(e.kind==='invoice'?[]:[['流水归属',e.plan_id?
+              ix.plans(e.project_id).find(t=>t.id===e.plan_id)?.title||'历史分期':'按到期顺序自动分配'] as [string,string]]),
             ['合同编号',contract?<LinkButton onClick={()=>p.go('contracts',contract.id)}>{contract.number}</LinkButton>:'—'],
             ['登记时间',when(e.created_at)],['最近更新',when(e.updated_at)],['备注',e.note],
           ]}/>
