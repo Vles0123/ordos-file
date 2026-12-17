@@ -60,7 +60,7 @@ def run() -> int:
         parse_worker(Path(sys.argv[2]), sys.argv[3])
         return 0
     if len(sys.argv) != 2 or sys.argv[1] != "--menu-service":
-        sys.stderr.write("请从“脉络 Nexus 1.2.app”启动本地服务。\n")
+        sys.stderr.write("请从“脉络 Nexus 1.3.app”启动本地服务。\n")
         return 2
 
     data = Path(os.environ["NEXUS_DATA_DIR"]).resolve()
@@ -81,11 +81,11 @@ def run() -> int:
             del os.environ[key]
     os.environ["NEXUS_AI_ENABLED"] = "1" if allow_local else "0"
     data.mkdir(mode=0o700, parents=True, exist_ok=True)
-    guard = (data / ".nexus-v12.lock").open("a+b")
+    guard = (data / ".nexus-v13.lock").open("a+b")
     try:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        sys.stderr.write("此 1.2 版演示目录已在使用。\n")
+        sys.stderr.write("此 1.3 版演示目录已在使用。\n")
         return 2
     listener = _bind(port)
     port = listener.getsockname()[1]
@@ -104,6 +104,7 @@ def run() -> int:
         NEXUS_ARCHIVE_EMAIL="archive@example.test",
         NEXUS_MAIL_FROM="delivery@example.test",
         NEXUS_DEMO="1",
+        NEXUS_DEMO_WORKFLOW="1",
         NEXUS_DEMO_ANALYZE="1" if ai else "0",
         NEXUS_ALLOWED_HOSTS="localhost,127.0.0.1",
         NEXUS_SECURE_COOKIES="0",
@@ -113,7 +114,7 @@ def run() -> int:
     # Cookies are host scoped, not port scoped. Keep browser login sessions separate
     # from both the A application and a parallel developer preview of the B service.
     from server import store
-    store.COOKIE = "nexus_mac_12_session"
+    store.COOKIE = "nexus_mac_13_session"
     from server.main import app
 
     config = uvicorn.Config(app, host="127.0.0.1", port=port, loop="asyncio", http="h11", ws="none",

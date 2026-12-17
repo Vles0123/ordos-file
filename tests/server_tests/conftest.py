@@ -25,6 +25,8 @@ def offline(monkeypatch, tmp_path):
         pytest.fail("Tests must not open an SMTP connection")
     monkeypatch.setattr(smtplib, "SMTP", forbidden)
     monkeypatch.setattr(smtplib, "SMTP_SSL", forbidden)
+    for key in ("NEXUS_NAS_DIR", "NEXUS_NAS_VOLUME_ID", "NEXUS_NAS_MIB_PER_SEC"):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("NEXUS_DEMO", "1")
     monkeypatch.setenv("NEXUS_AI_ENABLED", "0")
     monkeypatch.setenv("NEXUS_MAIL_MODE", "local")

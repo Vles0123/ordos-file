@@ -2,14 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
- <key>CFBundleName</key><string>脉络桌面助手 1.2</string>
- <key>CFBundleDisplayName</key><string>脉络桌面助手 1.2</string>
- <key>CFBundleExecutable</key><string>NexusDesk12</string>
+ <key>CFBundleName</key><string>脉络桌面助手 1.3</string>
+ <key>CFBundleDisplayName</key><string>脉络桌面助手 1.3</string>
+ <key>CFBundleExecutable</key><string>NexusDesk13</string>
  <key>CFBundleIconFile</key><string>NexusDesk.icns</string>
- <key>CFBundleIdentifier</key><string>local.nexus.desk.v12</string>
+ <key>CFBundleIdentifier</key><string>local.nexus.desk.v13</string>
  <key>CFBundlePackageType</key><string>APPL</string>
  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
- <key>CFBundleShortVersionString</key><string>1.2.0</string>
+ <key>CFBundleShortVersionString</key><string>1.3.0</string>
  <key>CFBundleVersion</key><string>2</string>
  <key>LSMinimumSystemVersion</key><string>13.0</string>
  <key>NSHighResolutionCapable</key><true/>

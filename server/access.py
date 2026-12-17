@@ -14,13 +14,13 @@ from .config import MIB
 from .library import visible_customers
 from .store import (
     BUSINESS,
-    COOKIE,
     PH,
     audit,
     columns,
     digest,
     fail,
     raw,
+    session_cookie,
     token_hash,
     transaction,
     update,
@@ -95,7 +95,7 @@ def login(request: Request, response: Response, data: dict):
         db.execute("INSERT INTO sessions VALUES (?,?,?)", (digest(token.encode()), user["id"], now + lifetime))
         audit(db, user, "登录", "users", user["id"], user["name"])
     limiter.success(address)
-    response.set_cookie(COOKIE, token, max_age=lifetime, httponly=True, secure=cfg.cookie_secure, samesite="strict")
+    response.set_cookie(session_cookie(request), token, max_age=lifetime, httponly=True, secure=cfg.cookie_secure, samesite="strict")
     return {"user": user}
 
 
@@ -103,7 +103,7 @@ def login(request: Request, response: Response, data: dict):
 def logout(request: Request, response: Response):
     with transaction(request.app.state.cfg.db) as db:
         db.execute("DELETE FROM sessions WHERE token=?", (token_hash(request),))
-    response.delete_cookie(COOKIE, httponly=True, secure=request.app.state.cfg.cookie_secure, samesite="strict")
+    response.delete_cookie(session_cookie(request), httponly=True, secure=request.app.state.cfg.cookie_secure, samesite="strict")
     return {}
 
 
@@ -137,6 +137,10 @@ def state(request: Request):
             max_file_mb=cfg.max_file_bytes // MIB, ai_enabled=cfg.ai_enabled,
         ))
         data["users"] = [dict(r) for r in db.execute("SELECT id,username,name,role FROM users ORDER BY rowid")]
+        if user["role"] == "boss":
+            data["config"]["nas_api"] = True
+        if cfg.demo and getattr(request.app.state, "nas_trial", False):
+            data["config"]["nas_trial"] = True
         for table in BUSINESS[1:]:
             data[table] = [columns(r) for r in db.execute(
                 f"SELECT * FROM {table} ORDER BY updated_at DESC,rowid DESC"
@@ -154,4 +158,8 @@ def state(request: Request):
         data["audit"] = [columns(r) for r in db.execute(
             "SELECT * FROM audit ORDER BY seq DESC"
         )] if user["role"] == "boss" else []
+        from . import research, radar, workflow
+        data.update(workflow.read_state(db, data, cids))
+        data.update(research.read_state(db,customers))
+        data["radar"] = radar.highlights(db,user,customers,data["profiles"])
         return data

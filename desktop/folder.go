@@ -64,7 +64,7 @@ var extensions = strings.Fields(".doc .docx .odt .wps .xls .xlsx .ods .et .ppt .
 func restrictedDirectory(name string) bool {
 	name = strings.ToLower(name)
 	switch name {
-	case "node_modules", "__pycache__", "venv", "target", "vendor", "packages", "windows", "system32", "program files", "program files (x86)", "$recycle.bin", "system volume information", "programdata", "appdata", "library", "applications", "android", "windows.old", "keychains", "passwords", "private keys", "credentials", "密码", "密钥", "私钥", "缓存", "cache", "backup", "backups", "nexusdesk", "nexusdeskb", "nexusdesk12", "nexusfiles12", "nexusfiles", "nexus data", "系统文件", "备份", "wxid_", "xwechat_files", "wechat files":
+	case "node_modules", "__pycache__", "venv", "target", "vendor", "packages", "windows", "system32", "program files", "program files (x86)", "$recycle.bin", "system volume information", "programdata", "appdata", "library", "applications", "android", "windows.old", "keychains", "passwords", "private keys", "credentials", "密码", "密钥", "私钥", "缓存", "cache", "backup", "backups", "nexusdesk", "nexusdeskb", "nexusdesk12", "nexusfiles12", "nexusdesk13", "nexusfiles13", "nexusfiles", "nexus data", "系统文件", "备份", "wxid_", "xwechat_files", "wechat files":
 		return true
 	}
 	return strings.HasPrefix(name, "wxid_") || strings.HasSuffix(name, ".app") || strings.HasSuffix(name, ".photoslibrary") || strings.HasSuffix(name, ".bundle")
@@ -375,7 +375,7 @@ func journalAt(dir, endpoint, userID, projectID, base string) (Journal, error) {
 	return Journal{
 		dir:    filepath.Join(dir, "index"),
 		secret: secret,
-		scope:  strings.Join([]string{"v1.2", endpoint, userID, projectID, base, ""}, "\x00"),
+		scope:  strings.Join([]string{"v1.3", endpoint, userID, projectID, base, ""}, "\x00"),
 	}, nil
 }
 func (j Journal) key(rel string) string {

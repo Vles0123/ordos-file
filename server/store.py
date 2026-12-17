@@ -31,15 +31,17 @@ NAMES = {
     "customers": "客户档案", "contacts": "联系人", "opportunities": "商机",
     "followups": "跟进", "contracts": "合同", "projects": "项目",
     "entries": "票款", "deliveries": "交付", "documents": "文件", "shares": "分享",
-    "users": "账号", "versions": "文件版本", "backups": "备份",
+    "users": "账号", "versions": "文件版本", "backups": "备份", "resources": "机会资料",
 }
-TABLES = set(BUSINESS) | {"users", "versions", "shares", "annotations", "audit", "uploads", "sync_refs", "intake", "intake_notes"}
+WORKFLOW = ("work_tasks", "payment_plans", "entry_allocations", "acceptance_events", "lead_paths", "workflow_requests")
+TABLES = set(BUSINESS) | set(WORKFLOW) | {"users", "versions", "shares", "annotations", "audit", "uploads", "sync_refs", "intake", "intake_notes",
+                          "surveys", "classifications", "resources", "resource_actions"}
 LISTS = {"grant_ids", "version_ids", "keywords"}
 TZ = timezone(timedelta(hours=8))
 SCHEMA = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
 PH = PasswordHasher(time_cost=3, memory_cost=32*1024, parallelism=2)
 GENESIS = "0" * 64
-COOKIE = "nexus_intake12_session"
+COOKIE = "nexus_research13_session"
 User = dict[str, str]
 DB = sqlite3.Connection
 Row = dict[str, Any]
@@ -135,7 +137,7 @@ def insert(db: DB, table: str, fields: Row, when: str = "") -> str:
     data = encode(fields)
     if table not in ("annotations", "sync_refs"):
         data.setdefault("id", uid())
-    if table in BUSINESS:
+    if table in BUSINESS or table in ("work_tasks", "payment_plans"):
         data.setdefault("created_at", when or now())
         data.setdefault("updated_at", data["created_at"])
     elif table in {"versions", "shares", "audit"}:
@@ -148,7 +150,7 @@ def insert(db: DB, table: str, fields: Row, when: str = "") -> str:
 def update(db: DB, table: str, key: str, fields: Row, when: str = "") -> None:
     _validate_sql_names(table, fields)
     data = encode(fields)
-    if table in BUSINESS:
+    if table in BUSINESS or table in ("work_tasks", "payment_plans"):
         stamp = when or now()
         if not when:
             previous = raw(db, table, key)["updated_at"]
@@ -267,8 +269,13 @@ def verify_audit(db: DB, anchor: str | None = None) -> Row:
     return result
 
 
+def session_cookie(request: Request) -> str:
+    # Cookies are shared between ports. Keep the temporary NAS rehearsal separate.
+    return "nexus_nas_rehearsal" if getattr(request.app.state, "nas_trial", False) else COOKIE
+
+
 def token_hash(request: Request) -> str:
-    return digest(request.cookies.get(COOKIE, "").encode())
+    return digest(request.cookies.get(session_cookie(request), "").encode())
 
 
 def session_user(db: DB, request: Request) -> User:

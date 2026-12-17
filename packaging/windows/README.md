@@ -1,26 +1,26 @@
-# 脉络 1.2 版 · Windows x64 便携演示服务
+# 脉络 1.3 版 · Windows x64 便携演示服务
 
 在 Windows 10 / 11 x64 目标机上，将整个 ZIP 解压后双击 `01-启动演示.cmd`，用 `ops` 打开“收件助手”。详细步骤及虚构样张见 [使用说明](使用说明.txt)。本包以登录用户权限启动前台服务，无需系统 Python、Docker、管理员权限或额外下载。
 
 ## 隔离方式
 
-| 项目 | 1.2 版 | 已交付的 1.0 A 版 |
+| 项目 | 1.3 版 | 已交付的 1.0 A 版 |
 | --- | --- | --- |
-| 包内顶层目录 | `NexusDemo-1.2` | `NexusDemo` |
-| 网页与接口 | `http://127.0.0.1:18736/` | `http://127.0.0.1:8731/` |
-| 业务目录 | `%LOCALAPPDATA%\NexusFiles\Demo12` | `%LOCALAPPDATA%\NexusFiles\Demo` |
-| 进程标记 | `%LOCALAPPDATA%\NexusFiles\Control12` | `%LOCALAPPDATA%\NexusFiles\Control` |
+| 包内顶层目录 | `NexusDemo-1.3` | `NexusDemo` |
+| 网页与接口 | `http://127.0.0.1:18738/` | `http://127.0.0.1:8731/` |
+| 业务目录 | `%LOCALAPPDATA%\NexusFiles\Demo13` | `%LOCALAPPDATA%\NexusFiles\Demo` |
+| 进程标记 | `%LOCALAPPDATA%\NexusFiles\Control13` | `%LOCALAPPDATA%\NexusFiles\Control` |
 
-1.2 版使用单独的 `nexus_intake12_session` 登录 Cookie。启动时检查版本号、Cookie 名、仅在本机模拟发件、关闭模型与收件 OCR。当前进程及其子进程清除继承的 `NEXUS_*` 变量，只写入演示配置。程序不注册 Windows 系统服务、不添加启动项，不修改注册表、系统 PATH 或防火墙。
+1.3 版使用单独的 `nexus_research13_session` 登录 Cookie。启动时检查版本号、Cookie 名、仅在本机模拟发件、关闭模型与收件 OCR。当前进程及其子进程清除继承的 `NEXUS_*` 变量，只写入演示配置。程序不注册 Windows 系统服务、不添加启动项，不修改注册表、系统 PATH 或防火墙。
 
-启动器独占回环端口，等待 `/api/health?menu=true` 确认 1.2 版网页就绪后调用默认浏览器。同一副本再次启动时检查运行标记与服务状态。端口已被其他程序占用时会报错，不会打开陌生页面。停止脚本只为本目录本次运行的随机标识提交本机文件请求。服务优雅退出后清理标记，不提供网络关闭接口，也不按进程名或端口结束程序。
+启动器独占回环端口，等待 `/api/health?menu=true` 确认 1.3 版网页就绪后调用默认浏览器。同一副本再次启动时检查运行标记与服务状态。端口已被其他程序占用时会报错，不会打开陌生页面。停止脚本只为本目录本次运行的随机标识提交本机文件请求。服务优雅退出后清理标记，不提供网络关闭接口，也不按进程名或端口结束程序。
 
-同一 Windows 用户的 1.2 版副本共用 1.2 版数据。先停止旧副本再更新，不要将 A 版数据库复制到 1.2 版。演示使用公开初始口令，请勿暴露给其他主机或上传真实业务材料。
+同一 Windows 用户的 1.3 版副本共用 1.3 版数据。先停止旧副本再更新，不要将 A 版数据库复制到 1.3 版。演示使用公开初始口令，请勿暴露给其他主机或上传真实业务材料。
 
 ## 收件、归集和可选服务
 
 - **浏览器收件**支持本机上传、私聊和群来源演示。样张随网页放在 `app/web/dist/intake/`。本包包含 Pillow，可校验并预览静态 JPEG、PNG、WebP，PDF 有文字层时可提取文字。照片和扫描件可人工补充说明，待核材料需经权限与版本复核。
-- **桌面助手**为另一个独立包。若使用此前的 `NexusDesk-windows-amd64.zip`，将默认服务地址手动切换至 `http://127.0.0.1:18736`。经登录、选项目、目录预览和明确授权后，稳定保存的支持文件将单向归到指定项目。详情见 [桌面助手说明](../../desktop/USER-GUIDE.md)。
+- **桌面助手**为另一个独立包。若使用此前的 `NexusDesk-windows-amd64.zip`，将默认服务地址手动切换至 `http://127.0.0.1:18738`。经登录、选项目、目录预览和明确授权后，稳定保存的支持文件将单向归到指定项目。详情见 [桌面助手说明](../../desktop/USER-GUIDE.md)。
 - **可选能力**请在独立服务环境配置。便携版不带飞书 SDK、企业密钥或 OCR 模型。即使本机继承了相应变量，启动器也会关闭外部接入。真实试点见 [飞书连接器](../../connectors/feishu/README.md) 和 [收件本地识别](../../docs/收件本地识别.md)，后者使用独立的 CPython 3.12 环境。
 
 ## 从源码复现
@@ -38,10 +38,10 @@ python3 -B packaging/windows/verify_release.py --stage "$(cat ../windows-build/p
 
 ```sh
 python3 -B packaging/windows/build.py --output ../windows-build
-python3 -B packaging/windows/verify_release.py ../windows-build/release/NexusDemo-1.2-windows-amd64.zip
+python3 -B packaging/windows/verify_release.py ../windows-build/release/NexusDemo-1.3-windows-amd64.zip
 ```
 
-生成物位于 `../windows-build/release/`，包括 `NexusDemo-1.2-windows-amd64.zip`、`SHA256SUMS` 和 `Windows 1.2 版演示服务使用说明.txt`。每次构建创建独立暂存目录。正式构建检查收件入口和两份演示样张，ZIP 完成校验后才替换同名发行包。
+生成物位于 `../windows-build/release/`，包括 `NexusDemo-1.3-windows-amd64.zip`、`SHA256SUMS` 和 `Windows 1.3 版演示服务使用说明.txt`。每次构建创建独立暂存目录。正式构建检查收件入口和两份演示样张，ZIP 完成校验后才替换同名发行包。
 
 ## 运行时与来源
 
@@ -61,7 +61,7 @@ python3 -B packaging/windows/verify_release.py ../windows-build/release/NexusDem
 如有与锁文件对应的主机 Python 环境，可追加以下可移植代码测试。
 
 ```sh
-python3.14 -B packaging/windows/verify_release.py ../windows-build/release/NexusDemo-1.2-windows-amd64.zip --exercise-local
+python3.14 -B packaging/windows/verify_release.py ../windows-build/release/NexusDemo-1.3-windows-amd64.zip --exercise-local
 ```
 
 **尚未在 Windows 实机执行。** 没有运行 Windows 原生 DLL 或 CMD，没有唤起默认浏览器。实际桌面端策略、文件锁和默认浏览器启动仍需在目标机核验。程序未做企业代码签名。

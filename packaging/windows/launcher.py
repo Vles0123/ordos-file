@@ -20,10 +20,10 @@ from pathlib import Path
 APP = Path(__file__).resolve().parent
 ROOT = APP.parent
 HOST = "127.0.0.1"
-PORT = 18736
-EDITION = "1.2.0"
-SESSION = "nexus_intake12_session"
-DATA_SUBDIR = "Demo12"
+PORT = 18738
+EDITION = "1.3.1"
+SESSION = "nexus_research13_session"
+DATA_SUBDIR = "Demo13"
 URL = f"http://{HOST}:{PORT}/"
 IDENTITY = hashlib.sha256(os.path.normcase(str(ROOT)).encode("utf-8")).hexdigest()[:20]
 
@@ -57,6 +57,7 @@ def configure(data: Path) -> None:
         NEXUS_DATA_DIR=str(data.resolve()),
         NEXUS_STATIC_DIR=str(static.resolve()),
         NEXUS_DEMO="1",
+        NEXUS_DEMO_WORKFLOW="1",
         NEXUS_ALLOWED_HOSTS="127.0.0.1,localhost",
         NEXUS_MAIL_MODE="local",
         NEXUS_ARCHIVE_EMAIL="archive@example.test",
@@ -150,7 +151,7 @@ def open_browser() -> None:
 
 
 def marker() -> Path:
-    return location() / "Control12" / f"demo-{PORT}-{IDENTITY}.run"
+    return location() / "Control13" / f"demo-{PORT}-{IDENTITY}.run"
 
 
 def read_active(indicator: Path) -> str:
@@ -193,7 +194,7 @@ def serve() -> int:
     configure(data)
     indicator = marker()
     indicator.parent.mkdir(parents=True, exist_ok=True)
-    say("脉络 Nexus 1.2  ·  收件助手本机演示")
+    say("脉络 Nexus 1.3  ·  收件助手本机演示")
     try:
         listener = bind(PORT)
     except OSError as exc:
@@ -344,7 +345,7 @@ def demo_login(conn: http.client.HTTPConnection, username: str, password: str) -
     cookie = response.getheader("Set-Cookie", "").split(";")[0]
     response.read()
     if response.status != 200 or not cookie.startswith(SESSION + "="):
-        raise RuntimeError("1.2 版演示账号登录或会话核验失败。")
+        raise RuntimeError("1.3 版演示账号登录或会话核验失败。")
     return cookie
 
 
@@ -356,6 +357,7 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
         path: str,
         data: bytes | dict | None = None,
         *,
+        prefix: str = "/api/intake",
         content_type: str = "application/json",
         expected: int = 200,
     ):
@@ -366,7 +368,7 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
         if isinstance(data, dict):
             data = json.dumps(data).encode("utf-8")
         conn.request(
-            "GET" if data is None else "POST", "/api/intake" + path, data, headers
+            "GET" if data is None else "POST", prefix + path, data, headers
         )
         response = conn.getresponse()
         payload = response.read()
@@ -386,12 +388,16 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
         message: str = "",
         caption: str = "",
         locked: str = "",
+        endpoint: str = "",
+        review_fields: dict | None = None,
         expected: int = 200,
     ):
         boundary = "NexusTest" + secrets.token_hex(12)
         fields = {"source": source, "message": message, "caption": caption}
         if source == "demo_group":
             fields["group_project"] = locked or project
+        if endpoint:
+            fields = review_fields or {}
         parts = [
             (
                 f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'
@@ -406,8 +412,9 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
         )
         parts.extend([raw, f"\r\n--{boundary}--\r\n".encode()])
         return request(
-            "/upload",
+            endpoint or "/upload",
             b"".join(parts),
+            prefix="/api" if endpoint else "/api/intake",
             content_type=f"multipart/form-data; boundary={boundary}",
             expected=expected,
         )
@@ -504,6 +511,22 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
             raise RuntimeError("文件版本无法追溯到收件原件。")
     # The sales demo has no access to the Beimu project. Use the authorized ops role.
     cookie = demo_login(conn, "ops", "Ops@2026")
+    file = APP / "web/dist/research/revisit.txt"
+    form = upload(file.name, file.read_bytes(), endpoint="/surveys/read")
+    state = request("/state", prefix="/api")
+    company = next(row for row in state["customers"] if row["id"]=="c-chengchuan")
+    if form["customer_id"]!=company["id"] or form["fields"]["energy"]!="5 亿度":
+        raise RuntimeError("复访样例未能识别客户与能耗。")
+    survey = dict(customer_id=company["id"],name=company["name"],project_id="p-chengchuan",
+                  visited_on=form["fields"]["visited_on"],updated_at=company["updated_at"],
+                  fields=dict(issue=form["fields"]["issue"]))
+    saved=upload(file.name,file.read_bytes(),endpoint="/surveys/confirm",
+                 review_fields=dict(ticket=form["ticket"],review=json.dumps(survey)))
+    items=request("/resources",prefix="/api")["items"]
+    study=next(row for row in items if row["external_id"]=="KJ-014")
+    if not any(reason["version_id"]==saved["version_id"] for m in study["matches"] for reason in m["reasons"]):
+        raise RuntimeError("成果匹配没有对应到复访原件。")
+    say("调研建档、跨月归档和成果匹配的原件追溯通过。")
     before = request("/pulse")["pending"]
     pdf = upload(
         "北牧开票资料.pdf",
@@ -544,12 +567,12 @@ def check_intake(conn: http.client.HTTPConnection, cookie: str, project: str) ->
 
 
 def check() -> int:
-    say("脉络 1.2 版自检开始。只使用全新的临时演示库，不读取现有业务数据。")
+    say("脉络 1.3 版自检开始。只使用全新的临时演示库，不读取现有业务数据。")
     count = verify_files()
     say(f"已核验 {count} 个随包文件。")
     if sys.version_info[:3] != (3, 14, 11) or sys.maxsize <= 2**32:
         raise RuntimeError("请使用安装包自带的 64 位 Python 3.14.11。")
-    with tempfile.TemporaryDirectory(prefix="Nexus-Demo12-Test-") as name:
+    with tempfile.TemporaryDirectory(prefix="Nexus-Demo13-Test-") as name:
         configure(Path(name) / DATA_SUBDIR)
         for dependency in (
             "_cffi_backend",

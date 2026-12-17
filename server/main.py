@@ -16,7 +16,7 @@ from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from . import access, backup, business, integrity, intake, intake_bridge, library, mail, sync
+from . import access, backup, business, integrity, intake, intake_bridge, library, mail, sync, research, radar, nas, workflow
 from .config import MIB, Settings
 from .store import fail, initialize, workspace
 
@@ -66,6 +66,8 @@ class RequestPolicy:
             if route in ("/api/files", "/api/check-file", "/api/backups/import"):
                 expected = "multipart/form-data"
                 limit = (backup.MAX_IMPORT if route == "/api/backups/import" else self.cfg.max_file_bytes) + MIB
+            if route in ("/api/surveys/read", "/api/surveys/confirm", "/api/resources/attach", "/api/resources/read"):
+                expected, limit = "multipart/form-data", min(self.cfg.max_file_bytes, research.LIMIT) + MIB
             if route == "/api/intake/upload":
                 expected, limit = "multipart/form-data", min(self.cfg.max_file_bytes, intake.MAX_BYTES) + MIB
             if route == "/api/intake/bridge":
@@ -127,16 +129,19 @@ async def lifespan(app: FastAPI):
         yield
     finally:
         stop.set()
+        await run_in_threadpool(app.state.nas.shutdown)
         if worker:
             await run_in_threadpool(worker.join, 1)
 
 
 def create_app(app_dir: str | Path | None = None) -> FastAPI:
     cfg = Settings.read(app_dir)
-    app = FastAPI(title="脉络 Nexus", version="1.2.0", docs_url=None, redoc_url=None, openapi_url=None,
+    app = FastAPI(title="脉络 Nexus", version="1.3.1", docs_url=None, redoc_url=None, openapi_url=None,
                   lifespan=lifespan, redirect_slashes=False)
     app.state.cfg = cfg
     app.state.limiter = access.LoginLimiter()
+    app.state.readings = research.Readings()
+    app.state.nas = nas.ArchiveJobs(cfg)
     app.add_middleware(RequestPolicy, cfg=cfg)
 
     @app.exception_handler(RequestValidationError)
@@ -167,12 +172,14 @@ def create_app(app_dir: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health(menu: bool = False):
-        status = dict(ok=True, demo=cfg.demo, version="1.2.0", app="nexus")
+        status = dict(ok=True, demo=cfg.demo, version="1.3.1", app="nexus")
+        if cfg.demo and getattr(app.state, "nas_trial", False):
+            status["nas_trial"] = True
         if menu:
             status.update(mail_mode=cfg.mail_mode, ui_ready=(cfg.static / "index.html").is_file())
         return status
 
-    for module in (access, business, library, sync, mail, integrity, backup, intake_bridge, intake):
+    for module in (access, business, library, sync, mail, integrity, backup, intake_bridge, intake, research, radar, nas, workflow):
         app.include_router(module.router)
 
     @app.get("/{resource:path}")

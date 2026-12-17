@@ -197,7 +197,7 @@
    txt("phase",r.paused?"已暂停":r.error?"连接异常":"运行中");
    let hint;
    if(state.manual)hint="已在终端启动。点击「退出助手」或在终端按 Ctrl+C 可停止归集。";
-   else if(state.native)hint="关闭窗口后继续归集，可从菜单栏的「脉络 1.2」重新打开。";
+   else if(state.native)hint="关闭窗口后继续归集，可从菜单栏的「脉络 1.3」重新打开。";
    else if(state.os==="windows")hint="关闭页面后继续归集，可从系统托盘重新打开。";
    else hint="请保留此页面。关闭后约 3 分钟自动退出，也可以立即退出助手。";
    if(r.paused)hint="已停止扫描和传输，继续时会重新核对文件。";

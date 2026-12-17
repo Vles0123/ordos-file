@@ -156,3 +156,101 @@ CREATE TABLE IF NOT EXISTS intake_notes (
     identity_hash TEXT NOT NULL, message_id TEXT NOT NULL, content TEXT NOT NULL,
     UNIQUE(identity_hash, message_id)
 );
+
+-- Additive tables. Existing v1/v2 snapshots keep their original row layouts.
+-- Each review records only approved fields. The immutable version is the source.
+CREATE TABLE IF NOT EXISTS surveys (
+    id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers,
+    version_id TEXT NOT NULL UNIQUE REFERENCES versions, sha256 TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users, created_at TEXT NOT NULL, visited_on TEXT NOT NULL,
+    method TEXT NOT NULL, approved TEXT NOT NULL, evidence TEXT NOT NULL,
+    UNIQUE(customer_id, sha256)
+);
+CREATE INDEX IF NOT EXISTS surveys_customer ON surveys(customer_id, created_at);
+CREATE TRIGGER IF NOT EXISTS immutable_surveys_update BEFORE UPDATE ON surveys
+BEGIN SELECT RAISE(ABORT, 'immutable surveys'); END;
+CREATE TRIGGER IF NOT EXISTS immutable_surveys_delete BEFORE DELETE ON surveys
+BEGIN SELECT RAISE(ABORT, 'immutable surveys'); END;
+CREATE TABLE IF NOT EXISTS classifications (
+    id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers,
+    version_id TEXT UNIQUE REFERENCES versions, project_id TEXT UNIQUE REFERENCES projects,
+    line TEXT NOT NULL, material TEXT NOT NULL, occurred_on TEXT NOT NULL,
+    updated_at TEXT NOT NULL, user_id TEXT NOT NULL REFERENCES users,
+    CHECK ((version_id IS NULL) <> (project_id IS NULL)),
+    CHECK (project_id IS NULL OR (material='' AND occurred_on=''))
+);
+-- Only non-confidential public sources may be explicitly shared with the sales team.
+CREATE TABLE IF NOT EXISTS resources (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('tender','policy','research','finance')),
+    source TEXT NOT NULL, external_id TEXT NOT NULL, title TEXT NOT NULL,
+    description TEXT NOT NULL, keywords TEXT NOT NULL, region TEXT NOT NULL,
+    published_on TEXT NOT NULL, deadline TEXT NOT NULL, url TEXT NOT NULL,
+    visibility TEXT NOT NULL CHECK(visibility IN ('managers','team')),
+    filename TEXT NOT NULL DEFAULT '', sha256 TEXT NOT NULL DEFAULT '', size INTEGER NOT NULL DEFAULT 0,
+    archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1)),
+    revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),
+    user_id TEXT NOT NULL REFERENCES users, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    UNIQUE(source,external_id),
+    CHECK((filename='' AND size=0 AND sha256='') OR (filename<>'' AND size>0 AND length(sha256)=64))
+);
+CREATE TABLE IF NOT EXISTS resource_actions (
+    id TEXT PRIMARY KEY, customer_id TEXT NOT NULL REFERENCES customers,
+    resource_id TEXT NOT NULL REFERENCES resources, revision INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('dismissed','lead')),
+    opportunity_id TEXT UNIQUE REFERENCES opportunities, user_id TEXT NOT NULL REFERENCES users,
+    updated_at TEXT NOT NULL, UNIQUE(customer_id,resource_id),
+    CHECK((status='lead')=(opportunity_id IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS resource_action_source ON resource_actions(resource_id);
+
+-- Additive workflow tables. Keep the column order of v1-v3 backups untouched.
+CREATE TABLE IF NOT EXISTS work_tasks (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    customer_id TEXT NOT NULL REFERENCES customers, opportunity_id TEXT REFERENCES opportunities,
+    project_id TEXT REFERENCES projects, owner_id TEXT NOT NULL REFERENCES users,
+    created_by TEXT NOT NULL REFERENCES users, title TEXT NOT NULL, due_date TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK(kind IN ('follow','milestone','supplement')),
+    status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','done','cancelled')),
+    note TEXT NOT NULL DEFAULT '', version_ids TEXT NOT NULL DEFAULT '[]',
+    closed_by TEXT REFERENCES users, closed_at TEXT NOT NULL DEFAULT '',
+    followup_id TEXT UNIQUE REFERENCES followups,
+    CHECK((kind='follow')=(project_id IS NULL)),
+    CHECK(project_id IS NULL OR opportunity_id IS NULL),
+    CHECK((status='open')=(closed_by IS NULL)),
+    CHECK((status='open')=(closed_at='')),
+    CHECK(kind<>'supplement' OR status<>'cancelled')
+);
+CREATE INDEX IF NOT EXISTS task_by_customer ON work_tasks(customer_id,status,owner_id);
+CREATE INDEX IF NOT EXISTS task_by_project ON work_tasks(project_id,status);
+CREATE TABLE IF NOT EXISTS payment_plans (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    customer_id TEXT NOT NULL REFERENCES customers, project_id TEXT NOT NULL REFERENCES projects,
+    title TEXT NOT NULL, due_date TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount>0),
+    owner_id TEXT NOT NULL REFERENCES users, created_by TEXT NOT NULL REFERENCES users,
+    cancelled INTEGER NOT NULL DEFAULT 0 CHECK(cancelled IN (0,1)), reason TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS plans_by_project ON payment_plans(project_id,cancelled,due_date);
+CREATE TABLE IF NOT EXISTS entry_allocations (
+    id TEXT PRIMARY KEY REFERENCES entries, plan_id TEXT NOT NULL REFERENCES payment_plans
+);
+CREATE INDEX IF NOT EXISTS allocations_by_plan ON entry_allocations(plan_id);
+CREATE TABLE IF NOT EXISTS acceptance_events (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, project_id TEXT NOT NULL REFERENCES projects,
+    customer_id TEXT NOT NULL REFERENCES customers, user_id TEXT NOT NULL REFERENCES users,
+    outcome TEXT NOT NULL CHECK(outcome IN ('accepted','returned','reopened')),
+    date TEXT NOT NULL, contact TEXT NOT NULL, note TEXT NOT NULL,
+    version_id TEXT REFERENCES versions, task_id TEXT UNIQUE REFERENCES work_tasks,
+    CHECK((outcome='returned')=(task_id IS NOT NULL)),
+    CHECK(outcome<>'accepted' OR version_id IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS acceptance_by_project ON acceptance_events(project_id);
+CREATE TABLE IF NOT EXISTS lead_paths (
+    id TEXT PRIMARY KEY REFERENCES opportunities, customer_id TEXT NOT NULL REFERENCES customers,
+    origin TEXT NOT NULL CHECK(origin IN ('manual','radar','legacy')),
+    created_at TEXT NOT NULL, qualified_at TEXT NOT NULL DEFAULT '', qualified_by TEXT REFERENCES users,
+    CHECK((qualified_at='')=(qualified_by IS NULL))
+);
+CREATE TABLE IF NOT EXISTS workflow_requests (
+    user_id TEXT NOT NULL REFERENCES users, token TEXT NOT NULL, operation TEXT NOT NULL,
+    fingerprint TEXT NOT NULL, result_id TEXT NOT NULL, PRIMARY KEY(user_id,token)
+);

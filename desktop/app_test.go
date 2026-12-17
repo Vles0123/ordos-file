@@ -20,8 +20,8 @@ func TestEndpointRules(t *testing.T) {
 		url        string
 		lan, valid bool
 	}{
-		{"http://127.0.0.1:18736", false, true},
-		{"http://[::1]:18736", false, true},
+		{"http://127.0.0.1:18738", false, true},
+		{"http://[::1]:18738", false, true},
 		{"http://localhost", false, true},
 		{"http://192.168.20.8:9999", false, false},
 		{"http://192.168.20.8:9999", true, true},
@@ -103,7 +103,7 @@ func TestLoginAuthorizationAndScope(t *testing.T) {
 			t.Error("missing write header")
 		}
 		if r.URL.Path == "/api/health" {
-			fmt.Fprint(w, `{"ok":true,"app":"nexus","version":"1.2.0"}`)
+			fmt.Fprint(w, `{"ok":true,"app":"nexus","version":"1.3.0"}`)
 			return
 		}
 		if r.URL.Path == "/api/login" {
@@ -111,11 +111,11 @@ func TestLoginAuthorizationAndScope(t *testing.T) {
 			if json.NewDecoder(r.Body).Decode(&v) != nil || v["username"] != "sales" || v["password"] != "demo-only" {
 				t.Error("invalid credential payload")
 			}
-			http.SetCookie(w, &http.Cookie{Name: "nexus_intake12_session", Value: "fixture", HttpOnly: true, Path: "/"})
+			http.SetCookie(w, &http.Cookie{Name: "nexus_research13_session", Value: "fixture", HttpOnly: true, Path: "/"})
 			fmt.Fprint(w, `{"user":{"id":"u"}}`)
 			return
 		}
-		if c, err := r.Cookie("nexus_intake12_session"); err != nil || c.Value != "fixture" {
+		if c, err := r.Cookie("nexus_research13_session"); err != nil || c.Value != "fixture" {
 			t.Error("no session")
 			w.WriteHeader(401)
 			return
@@ -277,24 +277,24 @@ func TestEditionIsolation(t *testing.T) {
 	base := workdir(t)
 	oldHome := filepath.Join(base, "NexusDesk")
 	t.Setenv("NEXUS_DESK_HOME", oldHome)
-	t.Setenv("NEXUS_DESK_12_HOME", "")
+	t.Setenv("NEXUS_DESK_13_HOME", "")
 	t.Setenv("HOME", base)
 	t.Setenv("AppData", base)
 	t.Setenv("XDG_CONFIG_HOME", base)
 	dir, err := configurationDir()
-	if err != nil || filepath.Base(dir) != "NexusDesk12" || !strings.HasPrefix(dir, base+string(os.PathSeparator)) {
+	if err != nil || filepath.Base(dir) != "NexusDesk13" || !strings.HasPrefix(dir, base+string(os.PathSeparator)) {
 		t.Fatal("B has not selected its own local settings directory")
 	}
-	t.Setenv("NEXUS_DESK_12_HOME", filepath.Join(base, "fixture-b"))
+	t.Setenv("NEXUS_DESK_13_HOME", filepath.Join(base, "fixture-b"))
 	if path, err := configurationDir(); err != nil || path != filepath.Join(base, "fixture-b") {
 		t.Fatal("B override did not isolate the test directory")
 	}
-	if !restrictedDirectory("NexusDesk") || !restrictedDirectory("NexusDesk12") || !restrictedDirectory("NexusFiles") {
+	if !restrictedDirectory("NexusDesk") || !restrictedDirectory("NexusDesk13") || !restrictedDirectory("NexusFiles") {
 		t.Fatal("application directories must not be collected")
 	}
 	app := newApp("127.0.0.1:49241", dir, false, func() {})
 	html := localRequest(app, "GET", "/", "", "", "", "").Body.String()
-	if defaultEndpoint != "http://127.0.0.1:18736" || app.snapshot().Endpoint != defaultEndpoint ||
+	if defaultEndpoint != "http://127.0.0.1:18738" || app.snapshot().Endpoint != defaultEndpoint ||
 		!strings.Contains(html, `value="`+defaultEndpoint+`"`) || strings.Contains(html, "127.0.0.1:8731") {
 		t.Fatal("wrong B default in the server, initial state or embedded page")
 	}
@@ -311,15 +311,15 @@ func TestCheckEditionBeforeCredentials(t *testing.T) {
 	for _, status := range []string{
 		`{"ok":true,"app":"nexus","version":"1.0.0"}`,
 		`{"ok":true,"app":"nexus","version":"1.10.0"}`,
-		`{"ok":false,"app":"nexus","version":"1.2.0"}`,
-		`{"ok":true,"app":"unrelated","version":"1.2.0"}`,
+		`{"ok":false,"app":"nexus","version":"1.3.0"}`,
+		`{"ok":true,"app":"unrelated","version":"1.3.0"}`,
 		"not json",
 	} {
 		var count atomic.Int32
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			count.Add(1)
 			if r.URL.Path != "/api/health" || r.Method != http.MethodGet || r.Header.Get("Cookie") != "" ||
-				r.Header.Get("User-Agent") != "NexusDesk12/1.2.0" || r.ContentLength > 0 {
+				r.Header.Get("User-Agent") != "NexusDesk13/1.3.0" || r.ContentLength > 0 {
 				t.Error("unexpected request to an incompatible service")
 			}
 			fmt.Fprint(w, status)

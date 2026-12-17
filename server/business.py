@@ -11,6 +11,7 @@ from decimal import Decimal, InvalidOperation
 
 from fastapi import APIRouter, Request
 
+from . import controls
 from .objects import require_verified
 from .store import (
     BUSINESS,
@@ -178,17 +179,25 @@ def customer(request: Request, data: dict, key: str = ""):
             values["owner_id"] = get(db, "users", owner)["id"]
             if owner in old.get("grant_ids", []):
                 values["grant_ids"] = [x for x in old["grant_ids"] if x != owner]
-        return save(db, user, "customers", old, values, values.get("name") or old["name"])
+        if old:
+            check_current(old, data)
+        result = save(db, user, "customers", old, values, values.get("name") or old["name"])
+        if old and "owner_id" in values and old["owner_id"] != values["owner_id"]:
+            controls.handover(db, user, key, [old["owner_id"]], values["owner_id"])
+        return result
 
 
 @router.post("/customers/{key}/grants")
 def grant(request: Request, key: str, data: dict):
     with workspace(request, write=True, boss=True) as (db, user):
         c = customer_for(db, user, key, active=True)
+        check_current(c, data)
         users = [get(db, "users", x) for x in ids(data.get("user_ids"))]
         if any(u["role"] != "sales" or u["id"] == c["owner_id"] for u in users):
             fail("只能额外授权给非负责人的销售人员")
         update(db, "customers", key, {"grant_ids": [u["id"] for u in users]})
+        removed = set(c["grant_ids"]) - {u["id"] for u in users}
+        controls.handover(db, user, key, list(removed), c["owner_id"])
         audit(db, user, "变更授权", "customers", key,
               f"{c['name']} · 原授权 {', '.join(c['grant_ids']) or '无'} → "
               f"{'、'.join(u['name'] for u in users) or '无额外授权'}")
@@ -221,6 +230,11 @@ def contact(request: Request, data: dict, key: str = ""):
 def opportunity(request: Request, data: dict, key: str = ""):
     with workspace(request, write=True) as (db, user):
         old, cid = child_of_customer(db, user, "opportunities", key, data)
+        submission = controls.Submission(db, user, "opportunity:" + cid + ":" + key, data)
+        if submission.previous:
+            return {"id": submission.previous, "duplicate": True}
+        if old:
+            check_current(old, data)
         values = fields(data, "title stage next_date notes", "title stage", creating=not old)
         if "amount" in data:
             values["amount"] = money(data["amount"], zero=True)
@@ -233,7 +247,10 @@ def opportunity(request: Request, data: dict, key: str = ""):
             fail("商机已签约，无法手动修改赢单阶段", 409)
         if not old:
             values["customer_id"] = cid
-        return save(db, user, "opportunities", old, values, values.get("title") or old["title"])
+        result = save(db, user, "opportunities", old, values, values.get("title") or old["title"])
+        controls.track_lead(db, user, result["id"], stage, origin="manual" if not old else "",
+                            previous=old.get("stage", ""))
+        return submission.finish(result["id"])
 
 
 @router.post("/followups")
@@ -241,6 +258,10 @@ def opportunity(request: Request, data: dict, key: str = ""):
 def followup(request: Request, data: dict, key: str = ""):
     with workspace(request, write=True) as (db, user):
         old, cid = child_of_customer(db, user, "followups", key, data)
+        if old:
+            check_current(old, data)
+            if db.execute("SELECT 1 FROM work_tasks WHERE followup_id=?", (key,)).fetchone():
+                fail("任务完成记录不可改写，请追加跟进说明", 409)
         values = fields(data, "body next_date", "body", creating=not old)
         if old:
             same_parent(data, old, "opportunity_id")
@@ -252,6 +273,18 @@ def followup(request: Request, data: dict, key: str = ""):
             if oid and values.get("next_date"):
                 update(db, "opportunities", oid, dict(next_date=values["next_date"]))
                 audit(db, user, "更新跟进日期", "opportunities", oid, values["next_date"])
+        if old and data.get("reschedule") is True:
+            oid = old["opportunity_id"]
+            if not oid or "next_date" not in values:
+                fail("仅商机跟进可同步改期")
+            opp = authorized(db, user, "opportunities", oid, active=True)
+            if (opp["updated_at"] != data.get("opportunity_updated_at") or opp["next_date"] != old["next_date"]
+                    or opp["stage"] in ("won", "lost") or not old["next_date"]):
+                fail("当前商机计划已变化，请刷新后核对", 409)
+            if opp["next_date"] != values["next_date"]:
+                update(db, "opportunities", oid, {"next_date": values["next_date"]})
+                audit(db, user, "同步跟进改期", "opportunities", oid,
+                      old["next_date"] + " → " + (values["next_date"] or "待排期"))
         if "version_ids" in data:
             values["version_ids"] = versions(db, user, cid, data["version_ids"])
         return save(db, user, "followups", old, values, (values.get("body") or old["body"])[:120])
@@ -352,7 +385,9 @@ def sign(request: Request, key: str, data: dict):
         audit(db, user, "确认签约", "contracts", key,
               f"{item['number']} · {signed_date} · 版本 {item['version_id']}")
         audit(db, user, "签约建项", "projects", pid, f"{item['title']} · 依据 {item['number']}")
-        if get(db, "opportunities", oid)["stage"] != "won":
+        previous = get(db, "opportunities", oid)["stage"]
+        if previous != "won":
+            controls.track_lead(db, user, oid, "won", previous=previous)
             update(db, "opportunities", oid, dict(stage="won", next_date=""))
             audit(db, user, "商机转为赢单", "opportunities", oid, f"首份签约合同 {item['number']}")
         return {"id": pid}
@@ -362,10 +397,12 @@ def sign(request: Request, key: str, data: dict):
 def project(request: Request, key: str, data: dict):
     with workspace(request, write=True, manager=True) as (db, user):
         old = authorized(db, user, "projects", key, active=True)
+        check_current(old, data)
         same_parent(data, old, "customer_id", "opportunity_id", "contract_id")
         values = fields(data, "title notes due_date status", "title status")
         if "status" in values and values["status"] not in ("active", "completed", "paused"):
             fail("项目状态无效")
+        controls.guard_project(db, user, old, values)
         return save(db, user, "projects", old, values, old["title"])
 
 
@@ -387,6 +424,11 @@ def entry(request: Request, data: dict, key: str = ""):
             same_parent(data, old, "customer_id", "project_id")
         pid = old.get("project_id") or text(data, "project_id", True)
         cid = authorized(db, user, "projects", pid, active=True)["customer_id"]
+        submission = controls.Submission(db, user, "entry:" + pid + ":" + key, data)
+        if submission.previous:
+            return {"id": submission.previous, "duplicate": True}
+        if old:
+            check_current(old, data)
         values = fields(data, "kind date number note", "kind date", creating=not old)
         labels = {"invoice": "开票", "payment": "回款", "refund": "退款"}
         if "kind" in values and values["kind"] not in labels:
@@ -399,13 +441,35 @@ def entry(request: Request, data: dict, key: str = ""):
             values["amount"] = money(data.get("amount"))
         kind = values.get("kind") or old["kind"]
         amount = values.get("amount") or old["amount"]
+        number = values.get("number", old.get("number", ""))
+        if not old or (kind, number) != (old["kind"], old["number"]):
+            controls.check_reference(db, kind, number, key)
+        separate = False
+        if not old and not number:
+            matches = db.execute(
+                "SELECT note FROM entries WHERE project_id=? AND archived=0 AND number='' AND date=? "
+                "AND kind=? AND amount=?", (pid, values["date"], kind, int(amount * 100)))
+            # Different submitters have different retry keys. Serialize the duplicate check too.
+            if submission.token and matches.fetchone():
+                if data.get("confirm_separate") is not True:
+                    fail("已有同日同金额的无单号记录，请核实流水并确认是另一笔独立交易", 409)
+                separate = True
+            elif not submission.token and any(r[0] == values.get("note", "") for r in matches):
+                fail("当天已有同项目、同金额、同备注的无单号记录，请核实流水或补充单号", 409)
         if old and ("version_ids" in values or "kind" in values):
             linked = {r[0] for r in db.execute("SELECT version_id FROM intake WHERE entry_id=?", (key,))}
             if linked and (kind != "invoice" or not linked.issubset(values.get("version_ids", old["version_ids"]))):
                 fail("这条开票记录已补存发票原件，不能更改类别或移除对应原件", 409)
-        result = save(db, user, "entries", old, values, f"{labels[kind]} {amount:.2f} 元 · 项目 {pid}")
+        if old and not values and "plan_id" in data:
+            result = {"id": key}  # The link has its own timestamp update and audit entry.
+        else:
+            result = save(db, user, "entries", old, values, f"{labels[kind]} {amount:.2f} 元 · 项目 {pid}")
         check_refunds(db, pid)
-        return result
+        if separate:
+            audit(db, user, "确认独立交易", "entries", result["id"], f"同日同金额无单号 · {labels[kind]} {amount:.2f} 元")
+        controls.link_payment(db, user, result["id"], pid, kind,
+                              text(data, "plan_id") if "plan_id" in data else None)
+        return submission.finish(result["id"])
 
 
 @router.post("/archive")
@@ -423,8 +487,16 @@ def archive(request: Request, data: dict):
         reason = text(data, "reason", True)
         if table == "deliveries" and item["status"] == "sending":
             fail("交付正在发送，暂不能归档", 409)
+        if table == "deliveries" and not archived and item["status"] != "sent":
+            controls.require_unfinished(db, item["project_id"])
+        if table == "entries" and not archived:
+            controls.check_reference(db, item["kind"], item["number"], key)
+        if table == "followups" and archived and db.execute(
+                "SELECT 1 FROM work_tasks WHERE followup_id=?", (key,)).fetchone():
+            fail("该记录是任务完成依据，请保留原记录", 409)
         update(db, table, key, dict(archived=archived))
         if table == "entries":
             check_refunds(db, item["project_id"])
+            controls.validate_allocation(db, item["project_id"])
         audit(db, user, ("归档" if archived else "恢复") + NAMES[table], table, key, reason)
         return {"id": key}

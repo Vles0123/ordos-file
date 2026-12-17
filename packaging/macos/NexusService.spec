@@ -13,8 +13,9 @@ a = Analysis(
     datas=[(str(root / "server/schema.sql"), "server"),
            (str(root / "server/samples"), "server/samples")],
     hiddenimports=[
+        "server.controls", "server.workflow",
         "uvicorn.logging", "uvicorn.loops.asyncio", "uvicorn.protocols.http.h11_impl",
-        "uvicorn.lifespan.on", "server.seed", "server.indexer", "server.intake",
+        "uvicorn.lifespan.on", "server.seed", "server.indexer", "server.intake", "server.research", "server.radar", "server.survey_reader", "server.nas",
         "server.intake_match", "server.intake_bridge", "server.intake_reader", "PIL.PngImagePlugin",
         "PIL.JpegImagePlugin", "PIL.WebPImagePlugin",
     ],

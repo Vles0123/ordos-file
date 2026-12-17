@@ -62,7 +62,20 @@ def _office(path: Path, ext: str) -> str:
         def numbers(name: str):
             return int(re.search(r'(\d+)\.xml$', name).group(1))
         if ext == '.docx':
-            return '\n'.join(runs(p) for p in items(root('word/document.xml'), 'p'))
+            # Keep table columns and paragraph order. A cell may contain several paragraphs.
+            def paragraphs(parent):
+                for child in parent:
+                    tag = child.tag.rsplit('}', 1)[-1]
+                    if tag == 'tr':
+                        cells = [' '.join(filter(None, (runs(p) for p in items(c, 'p'))))
+                                 for c in child.findall('{*}tc')]
+                        if cells:
+                            yield ' | '.join(cells)
+                    elif tag == 'p':
+                        yield runs(child)
+                    else:
+                        yield from paragraphs(child)
+            return '\n'.join(paragraphs(root('word/document.xml')))
         if ext == '.pptx':
             pages = [n for n in z.namelist() if re.fullmatch(r'ppt/slides/slide\d{1,6}\.xml', n)]
             return '\n'.join(f'〔第 {numbers(n)} 页〕\n'+'\n'.join(runs(x) for x in items(root(n),'p'))
@@ -75,6 +88,15 @@ def _office(path: Path, ext: str) -> str:
             for row in items(root(n), 'row'):
                 values = []
                 for cell in items(row, 'c'):
+                    # Spreadsheet writers omit empty cells. Preserve their positions.
+                    ref = re.fullmatch(r'([A-Za-z]{1,3})\d{1,8}', cell.get('r', ''))
+                    if ref:
+                        column = 0
+                        for char in ref[1].upper():
+                            column = column * 26 + ord(char) - 64
+                        if column > 128:
+                            break
+                        values.extend([''] * max(0, column - 1 - len(values)))
                     v = cell.findtext('{*}v', '') or ''
                     if cell.get('t') == 's':
                         v = strings[int(v)] if v.isdigit() and len(v) <= 7 and int(v) < len(strings) else ''

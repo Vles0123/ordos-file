@@ -1,0 +1,14 @@
+# Optional override for the source deployment. Use with compose.yaml from the repository root.
+services:
+  nexus:
+    environment:
+      NEXUS_NAS_DIR: /mnt/nexus-archive
+      NEXUS_NAS_VOLUME_ID: "${NEXUS_NAS_VOLUME_ID:?Configure the volume marker first}"
+      NEXUS_NAS_MIB_PER_SEC: "${NEXUS_NAS_MIB_PER_SEC:-8}"
+    volumes:
+      - type: bind
+        source: "${NEXUS_NAS_DIR:?Provide the absolute path to the mounted archive directory}"
+        target: /mnt/nexus-archive
+        read_only: false
+        bind:
+          create_host_path: false

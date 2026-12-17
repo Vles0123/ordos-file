@@ -1,33 +1,37 @@
 # 脉络 Nexus · 文件关系智能管理系统
 
-EAD 鄂尔多斯黑客松开放赛道作品，面向暖城羊草的文件管理命题。v1.2 使用合成订单演示，尚未在命题企业生产环境验收。
+鄂尔多斯 EAD 黑客松开放赛道「文件关系智能管理系统」。1.3.1 把跟进任务、分期回款、退回补件与项目验收关联到原始文件和办理人。保留企业走访、机会匹配、跨月回看和可选的 NAS 加密备份转存。示例数据均为虚构，尚未在企业生产环境验收。
 
-客户要去年发出的交付清单。台账还指向 V2，项目里已改到 V3。脉络可以沿客户、合同、邮件与开票记录找回当时的附件，并说明两版差在哪里。
+四月建了一个能效诊断项目，十一月客户又补发一张调研表。经办人可以把复访归回四月的项目，核对年用电量的变化，保留原件，再从换热器结垢记录找到可能合适的科研成果。
 
-1.2 版在文件列表和详情里显示项目、关联强度、查询依据和各版本的凭证。可查看飞书收件来源，逐行比较两个版本，或从旧版追加新版本。安装包内仅含虚构业务资料，不含企业凭据或人员绑定。
+- [1.3.1 业务流程与验收](docs/流程版验收.md) · [经营工作台统计口径](docs/经营工作台与系统对接.md) · [NAS 转存与恢复](connectors/nas/README.md)
+- [企业走访与机会匹配](docs/企业走访与机会匹配.md) · [空白 Excel 试用表](web/public/research/visit-template.xlsx) · [本机资料接入协议](connectors/resources/README.md)
+- [1.3 测试范围](docs/调研版验收.md) · [服务部署与恢复](server/OPERATIONS.md)
 
 ## 快速启动
 
-安装 Docker 和 Docker Compose 后运行以下命令。首次构建需要联网。网页已构建，查看示例无需申请飞书账号或模型密钥。
+在 1.3.1 源码中找到含 compose.yaml 的项目根目录，运行以下命令。需预装 Docker 和 Docker Compose。首次构建需要联网。网页已构建，查看示例无需申请飞书账号或模型密钥。
 
 ~~~sh
-git clone https://github.com/Vles0123/ordos-file.git
-cd ordos-file
 docker compose up -d --build --wait
 ~~~
 
-打开 [本机工作台](http://127.0.0.1:18736/)，选「老板」或「综合管理」，在「文件库」中搜索「第二批」。默认使用虚构数据和公开演示密码。请仅在本机试用，勿上传真实业务资料。使用 `docker compose down` 退出，数据卷会保留。
+打开 [工作台](http://127.0.0.1:18738/#/home)，选「老板」。首次创建的演示库里，点「星河牧场节能诊断」，看李娜需要补交哪些材料。应收余额 8 万元中，只有 1 万元已逾期。切换到销售提交补件，再由综合管理登记验收、核对分期。已使用的数据库保持原有业务，不追加示例。
+
+已安装 Python 服务依赖时，可在源码根目录运行 `python3 -B connectors/nas/rehearse.py --open`，演练一次独立的本机加密包转存。临时目录不连接实际群晖，详见 [NAS 说明](connectors/nas/README.md)。
+
+体验走访流程可打开 [导入调研表](http://127.0.0.1:18738/#/survey)，选「老板」或「综合管理」，点击「澄川化工 · 十一月复访」。也可以在文件库搜索「第二批」核对外发版本。默认使用虚构数据和公开演示密码。请仅在本机试用，勿上传真实业务资料。使用 `docker compose down` 退出，数据卷会保留。
 
 ## 其他运行方式
 
 | 环境 | 开始使用 | 保存与退出 |
 | --- | --- | --- |
-| Apple 芯片 Mac，macOS 13 或以上 | 按 [构建说明](packaging/macos/README.md) 生成并解压 Mac 包，打开「脉络 Nexus 1.2.app」。详见 [Mac 独立版](docs/Mac独立版.md) | 菜单栏退出，数据在用户资源库 Application Support/NexusFiles12/Demo |
-| Windows 10 或 11 x64 | 按 [构建说明](packaging/windows/README.md) 生成并解压 Windows 包，先运行 03-运行自检.cmd，再运行 01-启动演示.cmd。详见 [Windows 独立版](docs/Windows独立版.txt) | 用 02-停止演示.cmd 退出。目录为 %LOCALAPPDATA%\NexusFiles\Demo12 |
-| Docker Compose | 在本目录运行下列命令。发行源码内有构建好的 web/dist | 服务绑定本机，数据保留在独立项目卷 |
+| Apple 芯片 Mac，macOS 13 或以上 | 按 [构建说明](packaging/macos/README.md) 生成并解压 Mac 包，打开「脉络 Nexus 1.3.app」。详见 [Mac 独立版](docs/Mac独立版.md) | 菜单栏退出，数据在用户资源库 Application Support/NexusFiles13/Demo |
+| Windows 10 或 11 x64 | 按 [构建说明](packaging/windows/README.md) 生成并解压 Windows 包，先运行 03-运行自检.cmd，再运行 01-启动演示.cmd。详见 [Windows 独立版](docs/Windows独立版.txt) | 用 02-停止演示.cmd 退出。目录为 %LOCALAPPDATA%\NexusFiles\Demo13 |
+| Docker Compose | 在本目录运行上方命令。发行源码内有构建好的 web/dist | 服务绑定本机，数据保留在独立项目卷 |
 | Python 3.12 | 参考[服务配置](server/OPERATIONS.md)。使用本机识别、飞书接收器时优先选这一种 | 单进程，本地数据目录可配置 |
 
-如 18736 已占用，可在项目根目录用 .env 指定 NEXUS_PORT。Mac 独立程序以菜单显示的端口为准。
+如 18738 已占用，可在项目根目录用 .env 指定 NEXUS_PORT。Mac 独立程序以菜单显示的端口为准。
 
 独立运行的发行包之间不共享数据。请为新版本单独创建数据目录。要让多台电脑协作，管理员需部署共用服务和内网 HTTPS，并把网页和桌面助手都指向同一个服务。演示库只适合虚构资料。
 
@@ -61,6 +65,14 @@ docker compose up -d --build --wait
 
 演示页有快捷登录。正式试点评估时使用空白数据目录、关闭演示模式并单独配置三组口令。请先阅读[试点边界](docs/未完成清单.md)。
 
+## 需要运行大模型吗
+
+默认关闭大模型。商机转化、跟进到期、分期回款、项目验收和文件版本关联都由业务规则计算。查看老板工作台无需安装 Ollama。
+
+需要文件摘要或「本机 AI 找依据」时，按[本机模型说明](docs/收件本地识别.md)配置 Ollama。Mac 独立版需预先安装 `qwen-fast`，在菜单栏允许使用并重启应用。Python 服务可指定其他本机模型。默认容器里的 `127.0.0.1` 只指向容器自身。图片 OCR 有独立开关。
+
+单机先用几份脱敏样本试跑，分别记录第一次加载和后续处理的时间。后台逐个处理文档，分析忙时可直接核对原件。评估团队使用时还需同时测试批量导入、收件等待时间和内存占用。
+
 ## 可选接入
 
 飞书的[脱敏辅助判断](packaging/cloud/README.md)默认关闭。安装包不含外部模型密钥。
@@ -77,21 +89,23 @@ docker compose up -d --build --wait
 ~~~sh
 npm --prefix web ci
 npm --prefix web run build
+node tests/management/measures.cjs
 node tests/desk/association_rules.cjs
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r tests/server-requirements.txt -r connectors/feishu/requirements-test.txt
 NEXUS_TEST_LARGE=1 .venv/bin/python -B -m pytest -rs -p no:cacheprovider -q tests/server_tests connectors/feishu/tests
 .venv/bin/python -B tests/loopback_mail.py
+.venv/bin/python -B tests/research/feed_loopback.py
 ~~~
 
-基础环境会跳过需要本机 OCR 的用例。若要复现本次 514 项完整测试，在同一 Python 3.12 环境执行以下命令。模型推理只使用包内合成样例，完整测试套件不需要真实飞书账号。
+接入脚本的同机测试需允许本机回环连接。基础环境会跳过需要本机 OCR 的用例。要复现 1.3.1 的 604 项服务端与飞书模拟测试，请在同一 Python 3.12 环境执行以下命令。测试使用合成样例，无需真实飞书账号。经营指标和文件关联的两组 Node 测试单独统计。
 
 ~~~sh
 .venv/bin/python -m pip install --only-binary=:all: -r server/requirements-intake-ocr.txt
 NEXUS_TEST_LARGE=1 .venv/bin/python -B -m pytest -rs -p no:cacheprovider -q tests/server_tests connectors/feishu/tests
 ~~~
 
-- [验收记录](docs/验收报告.md)　[待完成事项](docs/未完成清单.md)　[企业试点记录办法](docs/试点记录办法.md)
+- [1.3 验收](docs/调研版验收.md)　[1.2 历史验收](docs/验收报告.md)　[待完成事项](docs/未完成清单.md)　[企业试点记录办法](docs/试点记录办法.md)
 - [工作台验收](tests/desk/README.md)　[收件界面验收](tests/intake/README.md)　[业务流程验收](tests/business/README.md)
 - [Mac 构建](packaging/macos/README.md)　[Windows 构建](packaging/windows/README.md)　[桌面助手构建](desktop/README.md)
 - [第三方组件](NOTICE/README.md)　[设计参考与标识](BRANDS.md)

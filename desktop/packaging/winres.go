@@ -17,8 +17,8 @@ import (
 
 const manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
- <assemblyIdentity type="win32" name="Nexus.Desk.V12" version="1.2.0.0" processorArchitecture="amd64"/>
- <description>Nexus Desk 1.2</description>
+ <assemblyIdentity type="win32" name="Nexus.Desk.V13" version="1.3.0.0" processorArchitecture="amd64"/>
+ <description>Nexus Desk 1.3</description>
  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges>
   <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
  </requestedPrivileges></security></trustInfo>

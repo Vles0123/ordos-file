@@ -22,15 +22,17 @@ from verify_binary import check_runtime
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parents[1]
-ROOT_NAME = "NexusDemo-1.2"
+ROOT_NAME = "NexusDemo-1.3"
 TARGET = f"{ROOT_NAME}-windows-amd64.zip"
-GUIDE = "Windows 1.2 版演示服务使用说明.txt"
+GUIDE = "Windows 1.3 版演示服务使用说明.txt"
 LOCK = json.loads((HERE / "sources.lock.json").read_text(encoding="utf-8"))
 SERVER_FILES = (
     "__init__.py",
     "access.py",
     "backup.py",
     "business.py",
+    "controls.py",
+    "workflow.py",
     "config.py",
     "indexer.py",
     "integrity.py",
@@ -42,8 +44,12 @@ SERVER_FILES = (
     "intake_cloud.py",
     "library.py",
     "mail.py",
+    "nas.py",
     "main.py",
     "objects.py",
+    "research.py",
+    "radar.py",
+    "survey_reader.py",
     "seed.py",
     "store.py",
     "sync.py",
@@ -335,18 +341,18 @@ def web_assets(app: Path, licenses: Path):
 
 def check_intake_page(web_dist: Path, *, preflight: bool = False):
     """Reject a leftover A web build before creating a B release."""
-    for sample in ("intake/delivery.png", "intake/invoice.pdf"):
+    for sample in ("intake/delivery.png", "intake/invoice.pdf", "research/revisit.txt", "research/first-visit.csv", "research/visit-template.xlsx", "research/resources.json"):
         require((web_dist / sample).is_file(), f"Missing B demo sample: {sample}")
     scripts = [
         p.read_text(encoding="utf-8")
         for p in web_dist.rglob("*.js")
         if not p.name.startswith("pdf.worker")
     ]
-    if not any("/intake" in s for s in scripts) or not any(
+    if not all(any(key in s for s in scripts) for key in ("/surveys/read","/resources/import","/intake")) or not any(
         "/upload" in s and "demo_dm" in s for s in scripts
     ):
         warning = (
-            "The web build does not yet include B's intake and demo upload controls."
+            "The web build does not yet include research, opportunity and inbox controls."
         )
         if preflight:
             print(f"Preflight warning: {warning}")
@@ -367,7 +373,7 @@ def batch(action: str):
     pause = "pause\n" if action in ("check", "stop") else ""
     lines = f"""@echo off
 setlocal DisableDelayedExpansion
-title Nexus 1.2 - Local Intake Demo - {action}
+title Nexus 1.3 - Local Intake Demo - {action}
 if not exist "%~dp0runtime\\python.exe" goto missing
 if not exist "%~dp0app\\launcher.py" goto missing
 "%~dp0runtime\\python.exe" -I -B -X utf8 "%~dp0app\\launcher.py" {action}

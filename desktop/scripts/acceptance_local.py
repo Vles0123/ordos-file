@@ -152,7 +152,7 @@ class Demo:
                 return None
 
         result = wait_for(ready, "business startup")
-        assert result["app"] == "nexus" and result["version"].startswith("1.2.")
+        assert result["app"] == "nexus" and result["version"].startswith("1.3.")
         assert result["ok"] and result["demo"] and result["mail_mode"] == "local"
 
     def api(self, route, body=None, **headers):
@@ -160,14 +160,14 @@ class Demo:
             self.port, "/api" + route, body, headers={"Cookie": self.cookie, **headers}
         )
         if route == "/login":
-            assert cookie.startswith("nexus_intake12_session="), "wrong B session cookie"
+            assert cookie.startswith("nexus_research13_session="), "wrong B session cookie"
             self.cookie = cookie
         return json.loads(raw)
 
     def start_desk(self):
         env = dict(
             self.env,
-            NEXUS_DESK_12_HOME=str(self.base / "state-b"),
+            NEXUS_DESK_13_HOME=str(self.base / "state-b"),
             NEXUS_DESK_HOME=str(self.base / "never-use-a"),
         )
         self.desk = subprocess.Popen(
@@ -178,7 +178,7 @@ class Demo:
             text=True,
             encoding="utf-8",
         )
-        assert "桌面助手 1.2" in self.desk.stdout.readline()
+        assert "桌面助手 1.3" in self.desk.stdout.readline()
         local = re.fullmatch(
             r"http://127\.0\.0\.1:(\d+)/#([a-f0-9]{64})",
             self.desk.stdout.readline().strip(),
@@ -196,10 +196,10 @@ class Demo:
             },
         )
         html, _ = request(self.control, "/")
-        assert b"http://127.0.0.1:18736" in html and self.token.encode() not in html
+        assert b"http://127.0.0.1:18738" in html and self.token.encode() not in html
         state = self.local("state")
         assert (
-            state["endpoint"] == "http://127.0.0.1:18736"
+            state["endpoint"] == "http://127.0.0.1:18738"
             and state["manual"]
             and not state.get("user")
         )
@@ -435,7 +435,7 @@ def main():
     args = parser.parse_args()
     args.work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(
-        prefix="nexus-v12-e2e-", dir=args.work.resolve()
+        prefix="nexus-v13-e2e-", dir=args.work.resolve()
     ) as tmp:
         demo = Demo(Path(tmp), args.executable.resolve())
         try:
@@ -443,7 +443,7 @@ def main():
         finally:
             stop(demo.desk)
             stop(demo.backend)
-    print("NEXUS_DESKTOP_12_LOCAL_E2E_PASS")
+    print("NEXUS_DESKTOP_13_LOCAL_E2E_PASS")
 
 
 if __name__ == "__main__":

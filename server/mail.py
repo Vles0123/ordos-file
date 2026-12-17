@@ -28,6 +28,7 @@ from .business import (
 )
 from .config import MIB, Settings
 from .objects import available, hash_file, object_path, save_bytes
+from .controls import require_unfinished
 from .store import (
     DB,
     Row,
@@ -135,6 +136,7 @@ def delivery(request: Request, data: dict, key: str = ""):
                 fail("已发送或正在发送的交付不能更改，请另建批次", 409)
         pid = old.get("project_id") or text(data, "project_id", True)
         cid = authorized(db, user, "projects", pid, active=True)["customer_id"]
+        require_unfinished(db, pid)
         values = fields(data, "title to_email body due_date", "title to_email", creating=not old)
         if (values.get("to_email") or old.get("to_email", "")).casefold() == cfg.archive_email.casefold():
             fail("收件人与统一留档邮箱须不同")
@@ -157,6 +159,7 @@ def send(request: Request, key: str, data: dict):
         if item["status"] == "sent":
             return {"id": key}
         authorized(db, user, "deliveries", key, active=True)
+        require_unfinished(db, item["project_id"])
         check_current(item, data)
         if item["status"] == "sending":
             fail("交付正在发送，请勿重复操作", 409)

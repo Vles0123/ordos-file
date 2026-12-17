@@ -21,7 +21,7 @@ def free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    assert port not in (8731, 18732, 18735, 18736)
+    assert port not in (8731, 18732, 18735, 18738)
     return port
 
 
@@ -47,7 +47,7 @@ def json_request(port: int, path: str, cookie: str, body: dict | None = None):
 
 def login(port: int) -> str:
     session = request(port, "/api/login", {"username": "boss", "password": "Boss@2026"})[1]
-    assert session.startswith("nexus_mac_12_session="), "B 应用须使用独立的浏览器会话"
+    assert session.startswith("nexus_mac_13_session="), "B 应用须使用独立的浏览器会话"
     return session
 
 
@@ -75,7 +75,7 @@ def launch(app: Path, port: int, data: Path):
                 detail = log.read_text()[-2400:] if log.exists() else ""
                 raise RuntimeError(f"{line} {process.stderr.read()} {detail}")
             _, reported_port, child = line.split()
-            assert int(reported_port) not in (8731, 18732, 18735, 18736) and int(child) > 0
+            assert int(reported_port) not in (8731, 18732, 18735, 18738) and int(child) > 0
             yield int(reported_port), int(child)
         finally:
             if process.poll() is None:
@@ -106,7 +106,7 @@ def verify_office_parsers(app: Path, root: Path) -> None:
         assert expected in output.decode("utf-8"), f"内置 {suffix} 解析失败"
 
 
-def intake_upload(port: int, cookie: str, original: Path, **fields):
+def intake_upload(port: int, cookie: str, original: Path, route="/api/intake/upload", **fields):
     boundary = "nexus-mac-b-offline-check-5edc9"
     data = bytearray()
     for key, value in fields.items():
@@ -119,13 +119,15 @@ def intake_upload(port: int, cookie: str, original: Path, **fields):
     headers = {"Cookie": cookie, "X-Nexus": "1", "Content-Type": "multipart/form-data; boundary=" + boundary}
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
     try:
-        conn.request("POST", "/api/intake/upload", bytes(data), headers)
+        conn.request("POST", route, bytes(data), headers)
         resp = conn.getresponse()
         raw = resp.read()
         assert resp.status == 200, (original.name, resp.status, raw[:400])
         result = json.loads(raw)
     finally:
         conn.close()
+    if route != "/api/intake/upload":
+        return result
     item = result["item"]
     assert item["sha256"] == hashlib.sha256(payload).hexdigest()
     assert request(port, "/api/intake/" + item["id"] + "/preview", cookie=cookie)[0] == payload
@@ -187,20 +189,20 @@ def check_busy_port(app: Path, root: Path) -> None:
         listener.listen(8)
         requested = listener.getsockname()[1]
         with launch(app, requested, root / "端口冲突演练") as (actual, _):
-            assert actual != requested and json_request(actual, "health", "")["version"] == "1.2.0"
+            assert actual != requested and json_request(actual, "health", "")["version"] == "1.3.1"
             assert not select.select([listener], [], [], 0.1)[0], "不应连接占用首选端口的服务"
         assert not select.select([listener], [], [], 0.1)[0]
 
 
 def run(archive: Path) -> None:
-    with tempfile.TemporaryDirectory(prefix="nexus-v12-smoke-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="nexus-v13-smoke-") as tmp:
         root = Path(tmp)
         destination = root / "独立测试 Mac"
         subprocess.run(["/usr/bin/ditto", "-x", "-k", str(archive), str(destination)], check=True)
-        app = destination / "脉络 Nexus 1.2.app"
+        app = destination / "脉络 Nexus 1.3.app"
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-        assert info["CFBundleIdentifier"] == "local.nexusfiles.intake.v12"
-        assert info["CFBundleShortVersionString"] == "1.2.0"
+        assert info["CFBundleIdentifier"] == "local.nexusfiles.research.v13"
+        assert info["CFBundleShortVersionString"] == "1.3.1"
         subprocess.run(["/usr/bin/xattr", "-d", "com.apple.FinderInfo", str(app)],
                        stderr=subprocess.DEVNULL, check=False)
         subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", str(app)], check=True)
@@ -210,7 +212,7 @@ def run(archive: Path) -> None:
         with launch(app, port, workspace) as (assigned, child):
             assert assigned == port
             web = request(port, "/")[0].decode()
-            assert "脉络 Nexus 1.2 · 文件关系" in web
+            assert "脉络 Nexus 1.3 · 文件关系" in web
             assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', web)
             assert any(asset.endswith(".js") for asset in assets)
             web_root = app / "Contents/Resources/web"
@@ -222,16 +224,33 @@ def run(archive: Path) -> None:
                     assert request(port, route)[0] == file.read_bytes(), f"前端资源内容不符 {route}"
                     checked += 1
             health = json_request(port, "health?menu=1", "")
-            assert health["demo"] and health["version"] == "1.2.0" and health["mail_mode"] == "local"
+            assert health["demo"] and health["version"] == "1.3.1" and health["mail_mode"] == "local"
             cookie = login(port)
             state = json_request(port, "state", cookie)
             assert not state["config"]["ai_enabled"] and state["config"]["mail_mode"] == "local"
             assert len(state["customers"]) >= 100 and len(state["projects"]) >= 5
+            assert sum(p["amount"] for p in state["payment_plans"] if p["project_id"] == "p-energy") == 100000
+            assert any(e.get("plan_id") == "term-energy-first" and e["amount"] == 20000 for e in state["entries"])
+            assert any(t["project_id"] == "p-energy" and t["kind"] == "supplement" for t in state["work_tasks"])
+            print("通过 · 星河牧场分期、指定回款流水与验收补件已在安装包中复核")
             v = next(x for x in state["versions"] if x["name"] == "第二批交付清单.pdf" and x["version"] == 2)
             assert "129,600.00" in v["summary"], "打包版本未能解析 PDF"
             sent = next(x for x in state["deliveries"] if v["id"] in x["version_ids"])
             assert json_request(port, f"deliveries/{sent['id']}/verify", cookie)["ok"]
             check_intake(port, cookie, web_root, root)
+            demo = web_root / "research/revisit.txt"
+            read = intake_upload(port, cookie, demo, route="/api/surveys/read")
+            assert read["customer_id"] == "c-chengchuan" and read["fields"]["energy"] == "5 亿度"
+            company = next(c for c in state["customers"] if c["id"] == read["customer_id"])
+            review = dict(name=company["name"], customer_id=company["id"], project_id="p-chengchuan",
+                          updated_at=company["updated_at"], visited_on=read["fields"]["visited_on"],
+                          fields={"issue":read["fields"]["issue"]})
+            saved = intake_upload(port, cookie, demo, route="/api/surveys/confirm",
+                                  ticket=read["ticket"], review=json.dumps(review))
+            resources = json_request(port, "resources", cookie)["items"]
+            study = next(r for r in resources if r["external_id"] == "KJ-014")
+            assert any(why["version_id"] == saved["version_id"] for m in study["matches"] for why in m["reasons"])
+            print("通过 · macOS 应用复访归回四月项目，除垢成果可追溯至确认原件")
             uid = json_request(port, "customers", cookie, {"name": "持久化测试", "kind": "customer"})["id"]
             secret = {"passphrase": "本机隔离验证测试口令"}
             backup = json_request(port, "backups", cookie, secret)["id"]
@@ -241,7 +260,7 @@ def run(archive: Path) -> None:
                 with launch(app, free_port(), workspace):
                     raise AssertionError("同一工作区不应同时启动两个服务")
             except RuntimeError as exc:
-                assert "此 1.2 版演示目录已在使用" in str(exc), str(exc)
+                assert "此 1.3 版演示目录已在使用" in str(exc), str(exc)
             assert json_request(port, "health", "")["ok"]
             other = root / "另一个隔离库"
             with launch(app, port, other) as (fallback, other_child):

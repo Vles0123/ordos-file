@@ -27,7 +27,10 @@ def check_objects(db: DB, cfg: Settings) -> Row:
         if not good(row["eml_sha256"]):
             bad_deliveries.append(row["id"])
     bad_intake = [r["id"] for r in db.execute("SELECT id,sha256 FROM intake") if not good(r["sha256"])]
-    return dict(corrupt_version_ids=bad_versions, corrupt_delivery_ids=bad_deliveries, corrupt_intake_ids=bad_intake)
+    bad_resources = [r["id"] for r in db.execute("SELECT id,sha256 FROM resources WHERE sha256<>''")
+                     if not good(r["sha256"])]
+    return dict(corrupt_version_ids=bad_versions, corrupt_delivery_ids=bad_deliveries,
+                corrupt_intake_ids=bad_intake, corrupt_resource_ids=bad_resources)
 
 
 @router.get("/verify")

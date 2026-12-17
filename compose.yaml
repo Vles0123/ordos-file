@@ -1,18 +1,19 @@
-name: nexus-intake-12
+name: nexus-research-13
 services:
   nexus:
-    image: nexus-files:1.2
+    image: nexus-files:1.3
     build:
       context: .
     init: true
     restart: "no"
     ports:
-      - "127.0.0.1:${NEXUS_PORT:-18736}:8731"
+      - "127.0.0.1:${NEXUS_PORT:-18738}:8731"
     environment:
       NEXUS_FEISHU_SECRET: "${NEXUS_FEISHU_SECRET:-}"
       NEXUS_FEISHU_BINDINGS: "${NEXUS_FEISHU_BINDINGS:-}"
       NEXUS_INTAKE_OCR: "${NEXUS_INTAKE_OCR:-0}"
       NEXUS_DEMO: "${NEXUS_DEMO:-1}"
+      NEXUS_DEMO_WORKFLOW: "${NEXUS_DEMO_WORKFLOW:-1}"
       NEXUS_BOSS_PASSWORD: "${NEXUS_BOSS_PASSWORD:-}"
       NEXUS_SALES_PASSWORD: "${NEXUS_SALES_PASSWORD:-}"
       NEXUS_OPS_PASSWORD: "${NEXUS_OPS_PASSWORD:-}"

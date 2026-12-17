@@ -21,7 +21,7 @@ func main() {
 	version := flag.Bool("version", false, "显示版本")
 	flag.Parse()
 	if *version {
-		fmt.Println("Nexus Desk 1.2 / 脉络桌面助手 1.2.0", runtime.GOOS, runtime.GOARCH)
+		fmt.Println("Nexus Desk 1.3 / 脉络桌面助手 1.3.0", runtime.GOOS, runtime.GOARCH)
 		return
 	}
 	if err := run(*noOpen, *smoke); err != nil {
@@ -54,7 +54,7 @@ func run(noOpen, smoke bool) error {
 		cancel()
 	}()
 	if noOpen {
-		fmt.Println("脉络桌面助手 1.2，仅限本机访问。请勿转发临时控制地址，按 Ctrl+C 退出。")
+		fmt.Println("脉络桌面助手 1.3，仅限本机访问。请勿转发临时控制地址，按 Ctrl+C 退出。")
 		fmt.Println(app.page())
 		<-ctx.Done()
 	} else {
